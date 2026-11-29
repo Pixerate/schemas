@@ -14,6 +14,8 @@ import {
   JazzTargetSchema,
   JazzEvidenceSchema,
   JazzDomainSchema,
+  JazzUsageOpportunitySchema,
+  JazzUsageReportStatusSchema,
   JazzCapabilitySchema,
   JazzCapabilityIndexSchema,
   JazzProposalDraftSchema,
@@ -27,6 +29,7 @@ import {
   JazzDreamResponseSchema,
   JazzDreamDropReasonSchema,
   JazzDreamSchema,
+  JazzUiDreamSchema,
   JazzTextFlavorSchema,
   JazzTextVoiceIdSchema,
   JazzTextVoiceStatsSchema,
@@ -195,9 +198,25 @@ describe("jazz product-proposal contracts", () => {
 
   it("parses a domain with defaults and refuses bad ids", () => {
     const domain = JazzDomainSchema.parse({ id: "image-editor", name: "Image editor", paths: ["packages/core/src/image-editor"] });
-    assert.deepEqual(domain, { id: "image-editor", name: "Image editor", paths: ["packages/core/src/image-editor"], docs: [], skills: [], labels: [] });
+    assert.deepEqual(domain, { id: "image-editor", name: "Image editor", paths: ["packages/core/src/image-editor"], docs: [], skills: [], labels: [], routes: [] });
     assert.equal(JazzDomainSchema.safeParse({ ...domain, id: "Image Editor" }).success, false);
     assert.equal(JazzDomainSchema.safeParse({ ...domain, paths: [] }).success, false);
+    assert.deepEqual(JazzDomainSchema.parse({ ...domain, routes: ["/silo/:id/bucket"] }).routes, ["/silo/:id/bucket"]);
+  });
+
+  it("parses a usage opportunity and the usage-friction kind", () => {
+    const opportunity = JazzUsageOpportunitySchema.parse({
+      id: "opp-1",
+      title: "People abandon bucket upload",
+      problem: "Most sessions that open the upload dialog leave without uploading.",
+      metrics: { sessionsAffected: 42, shareOfSessions: 0.18, trendVsPrevWeek: 0.35, funnelDrop: { flowId: "upload", step: "choose-file", before: 0.8, after: 0.41 } },
+      score: 0.62
+    });
+    assert.deepEqual(opportunity.screens, []);
+    assert.equal(JazzUsageOpportunitySchema.safeParse({ ...opportunity, score: 1.2 }).success, false);
+    assert.equal(JazzUsageOpportunitySchema.safeParse({ ...opportunity, metrics: { sessionsAffected: 1, shareOfSessions: 2 } }).success, false);
+    assert.equal(JazzProposalDraftSchema.safeParse({ ...draft, kind: "usage-friction" }).success, true);
+    assert.deepEqual(JazzUsageReportStatusSchema.options, ["drafted", "accepted", "rejected"]);
   });
 
   it("parses a capability index", () => {
@@ -376,12 +395,29 @@ describe("jazz text-lead contracts (Swash writing partner)", () => {
     assert.equal(JazzDreamElementSchema.safeParse("x".repeat(JAZZ_DREAM_MAX_ELEMENT_CHARS + 1)).success, false);
     assert.equal(JazzDreamSchema.safeParse({ ...used, createdAt: "yesterday" }).success, false);
 
-    assert.deepEqual(JazzDreamDropReasonSchema.options, ["used-up", "stale", "undone"]);
+    assert.deepEqual(JazzDreamDropReasonSchema.options, ["used-up", "stale", "undone", "dismissed"]);
     assert.equal(JazzDreamDropReasonSchema.safeParse("bored").success, false);
   });
 
+  it("validates a kept UI dream and fills in its defaults", () => {
+    const fresh = JazzUiDreamSchema.parse({ id: "ui-dream-1", dreamId: "dream-1", medium: "stills", createdAt: "2026-11-24T12:00:00.000Z" });
+    assert.equal(fresh.changesSince, 0);
+    assert.deepEqual(fresh.taken, []);
+    assert.equal(fresh.group, undefined);
+
+    const used = JazzUiDreamSchema.parse({ ...fresh, medium: "clip", group: "paradigm", changesSince: 2, taken: ["c1", "s-open"] });
+    assert.deepEqual(used.taken, ["c1", "s-open"]);
+
+    assert.equal(JazzUiDreamSchema.safeParse({ ...used, medium: "video" }).success, false);
+    assert.equal(JazzUiDreamSchema.safeParse({ ...used, group: "fancy" }).success, false);
+    assert.equal(JazzUiDreamSchema.safeParse({ ...used, changesSince: -1 }).success, false);
+    assert.equal(JazzUiDreamSchema.safeParse({ ...used, taken: [""] }).success, false);
+    assert.equal(JazzUiDreamSchema.safeParse({ ...used, dreamId: "" }).success, false);
+    assert.equal(JazzDreamDropReasonSchema.parse("dismissed"), "dismissed");
+  });
+
   it("re-exports the dream schemas from the root", () => {
-    for (const schema of [JazzDreamImageSchema, JazzDreamElementSchema, JazzDreamRequestSchema, JazzDreamResponseSchema, JazzDreamDropReasonSchema, JazzDreamSchema]) {
+    for (const schema of [JazzDreamImageSchema, JazzDreamElementSchema, JazzDreamRequestSchema, JazzDreamResponseSchema, JazzDreamDropReasonSchema, JazzDreamSchema, JazzUiDreamSchema]) {
       assert.ok(Object.values(rootExports).includes(schema));
     }
   });

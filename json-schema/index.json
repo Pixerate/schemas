@@ -61,6 +61,11 @@
   },
   {
     "module": "agent",
+    "name": "AgentInteractionSource",
+    "file": "agent/AgentInteractionSource.json"
+  },
+  {
+    "module": "agent",
     "name": "AgentInteractionStatus",
     "file": "agent/AgentInteractionStatus.json"
   },
@@ -921,6 +926,141 @@
   },
   {
     "module": "genui",
+    "name": "UiDreamAnalysis",
+    "file": "genui/UiDreamAnalysis.json"
+  },
+  {
+    "module": "genui",
+    "name": "UiDreamBox",
+    "file": "genui/UiDreamBox.json"
+  },
+  {
+    "module": "genui",
+    "name": "UiDreamClip",
+    "file": "genui/UiDreamClip.json"
+  },
+  {
+    "module": "genui",
+    "name": "UiDreamClipPlan",
+    "file": "genui/UiDreamClipPlan.json"
+  },
+  {
+    "module": "genui",
+    "name": "UiDreamComparison",
+    "file": "genui/UiDreamComparison.json"
+  },
+  {
+    "module": "genui",
+    "name": "UiDreamComparisonPair",
+    "file": "genui/UiDreamComparisonPair.json"
+  },
+  {
+    "module": "genui",
+    "name": "UiDreamComponent",
+    "file": "genui/UiDreamComponent.json"
+  },
+  {
+    "module": "genui",
+    "name": "UiDreamComponentMatch",
+    "file": "genui/UiDreamComponentMatch.json"
+  },
+  {
+    "module": "genui",
+    "name": "UiDreamDropReason",
+    "file": "genui/UiDreamDropReason.json"
+  },
+  {
+    "module": "genui",
+    "name": "UiDreamElement",
+    "file": "genui/UiDreamElement.json"
+  },
+  {
+    "module": "genui",
+    "name": "UiDreamFrame",
+    "file": "genui/UiDreamFrame.json"
+  },
+  {
+    "module": "genui",
+    "name": "UiDreamFramePlan",
+    "file": "genui/UiDreamFramePlan.json"
+  },
+  {
+    "module": "genui",
+    "name": "UiDreamFuel",
+    "file": "genui/UiDreamFuel.json"
+  },
+  {
+    "module": "genui",
+    "name": "UiDreamLayout",
+    "file": "genui/UiDreamLayout.json"
+  },
+  {
+    "module": "genui",
+    "name": "UiDreamMedium",
+    "file": "genui/UiDreamMedium.json"
+  },
+  {
+    "module": "genui",
+    "name": "UiDreamMotion",
+    "file": "genui/UiDreamMotion.json"
+  },
+  {
+    "module": "genui",
+    "name": "UiDreamMotionKind",
+    "file": "genui/UiDreamMotionKind.json"
+  },
+  {
+    "module": "genui",
+    "name": "UiDreamProvenance",
+    "file": "genui/UiDreamProvenance.json"
+  },
+  {
+    "module": "genui",
+    "name": "UiDreamRequest",
+    "file": "genui/UiDreamRequest.json"
+  },
+  {
+    "module": "genui",
+    "name": "UiDreamResult",
+    "file": "genui/UiDreamResult.json"
+  },
+  {
+    "module": "genui",
+    "name": "UiDreamState",
+    "file": "genui/UiDreamState.json"
+  },
+  {
+    "module": "genui",
+    "name": "UiDreamStateValue",
+    "file": "genui/UiDreamStateValue.json"
+  },
+  {
+    "module": "genui",
+    "name": "UiDreamTarget",
+    "file": "genui/UiDreamTarget.json"
+  },
+  {
+    "module": "genui",
+    "name": "UiDreamTransition",
+    "file": "genui/UiDreamTransition.json"
+  },
+  {
+    "module": "genui",
+    "name": "UiDreamTrigger",
+    "file": "genui/UiDreamTrigger.json"
+  },
+  {
+    "module": "genui",
+    "name": "UiDreamTriggerKind",
+    "file": "genui/UiDreamTriggerKind.json"
+  },
+  {
+    "module": "genui",
+    "name": "UiDreamViewport",
+    "file": "genui/UiDreamViewport.json"
+  },
+  {
+    "module": "genui",
     "name": "UiEvent",
     "file": "genui/UiEvent.json"
   },
@@ -928,6 +1068,11 @@
     "module": "genui",
     "name": "UIExtractionResult",
     "file": "genui/UIExtractionResult.json"
+  },
+  {
+    "module": "genui",
+    "name": "UiFallback",
+    "file": "genui/UiFallback.json"
   },
   {
     "module": "genui",
@@ -948,6 +1093,11 @@
     "module": "genui",
     "name": "UiStateField",
     "file": "genui/UiStateField.json"
+  },
+  {
+    "module": "genui",
+    "name": "UiTableProps",
+    "file": "genui/UiTableProps.json"
   },
   {
     "module": "genui",
@@ -1326,6 +1476,36 @@
   },
   {
     "module": "insights",
+    "name": "FlowExitSpec",
+    "file": "insights/FlowExitSpec.json"
+  },
+  {
+    "module": "insights",
+    "name": "FlowMatcher",
+    "file": "insights/FlowMatcher.json"
+  },
+  {
+    "module": "insights",
+    "name": "FlowProgress",
+    "file": "insights/FlowProgress.json"
+  },
+  {
+    "module": "insights",
+    "name": "FlowProgressResult",
+    "file": "insights/FlowProgressResult.json"
+  },
+  {
+    "module": "insights",
+    "name": "FlowSpec",
+    "file": "insights/FlowSpec.json"
+  },
+  {
+    "module": "insights",
+    "name": "FlowStepSpec",
+    "file": "insights/FlowStepSpec.json"
+  },
+  {
+    "module": "insights",
     "name": "FrictionPoint",
     "file": "insights/FrictionPoint.json"
   },
@@ -1358,6 +1538,41 @@
     "module": "insights",
     "name": "InteractionTarget",
     "file": "insights/InteractionTarget.json"
+  },
+  {
+    "module": "insights",
+    "name": "MilestonePayload",
+    "file": "insights/MilestonePayload.json"
+  },
+  {
+    "module": "insights",
+    "name": "Opportunity",
+    "file": "insights/Opportunity.json"
+  },
+  {
+    "module": "insights",
+    "name": "OpportunityFunnelDrop",
+    "file": "insights/OpportunityFunnelDrop.json"
+  },
+  {
+    "module": "insights",
+    "name": "OpportunityMetrics",
+    "file": "insights/OpportunityMetrics.json"
+  },
+  {
+    "module": "insights",
+    "name": "OpportunityScoreParts",
+    "file": "insights/OpportunityScoreParts.json"
+  },
+  {
+    "module": "insights",
+    "name": "OpportunityStatus",
+    "file": "insights/OpportunityStatus.json"
+  },
+  {
+    "module": "insights",
+    "name": "OpportunityStatusUpdate",
+    "file": "insights/OpportunityStatusUpdate.json"
   },
   {
     "module": "insights",
@@ -1668,6 +1883,41 @@
     "module": "jazz",
     "name": "JazzToolCall",
     "file": "jazz/JazzToolCall.json"
+  },
+  {
+    "module": "jazz",
+    "name": "JazzUiDream",
+    "file": "jazz/JazzUiDream.json"
+  },
+  {
+    "module": "jazz",
+    "name": "JazzUiDreamGroup",
+    "file": "jazz/JazzUiDreamGroup.json"
+  },
+  {
+    "module": "jazz",
+    "name": "JazzUiDreamMedium",
+    "file": "jazz/JazzUiDreamMedium.json"
+  },
+  {
+    "module": "jazz",
+    "name": "JazzUsageFunnelDrop",
+    "file": "jazz/JazzUsageFunnelDrop.json"
+  },
+  {
+    "module": "jazz",
+    "name": "JazzUsageMetrics",
+    "file": "jazz/JazzUsageMetrics.json"
+  },
+  {
+    "module": "jazz",
+    "name": "JazzUsageOpportunity",
+    "file": "jazz/JazzUsageOpportunity.json"
+  },
+  {
+    "module": "jazz",
+    "name": "JazzUsageReportStatus",
+    "file": "jazz/JazzUsageReportStatus.json"
   },
   {
     "module": "jazz",
@@ -2158,6 +2408,21 @@
     "module": "realtime",
     "name": "RecordLockInfo",
     "file": "realtime/RecordLockInfo.json"
+  },
+  {
+    "module": "realtime",
+    "name": "RelayCallRecord",
+    "file": "realtime/RelayCallRecord.json"
+  },
+  {
+    "module": "realtime",
+    "name": "RelayHostRecord",
+    "file": "realtime/RelayHostRecord.json"
+  },
+  {
+    "module": "realtime",
+    "name": "RelayResultRecord",
+    "file": "realtime/RelayResultRecord.json"
   },
   {
     "module": "realtime",

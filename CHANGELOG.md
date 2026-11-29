@@ -1,5 +1,47 @@
 # @pixerate/schemas
 
+## 2.10.0
+
+### Minor Changes
+
+- 5265551: Add the request / response relay records to `@pixerate/schemas/realtime`: `RelayHostRecordSchema`, `RelayCallRecordSchema` and `RelayResultRecordSchema`, used by `@pixerate/realtime`'s RTDB relay (application data is stored as JSON text) (a browser tab answering calls from a server).
+
+## 2.9.0
+
+### Minor Changes
+
+- 98eefef: Add `AgentInteractionSourceSchema` (`{ url, title?, redirectUrl? }`) and an optional `sources` array on `AgentInteractionResultSchema` (Pixerate/agent-core#105). This lets an interaction's cited web pages travel on the result itself instead of in `metadata.sources`. The Swift types are regenerated.
+
+## 2.8.0
+
+### Minor Changes
+
+- b0f21ef: Add UI dream contracts (#89). `@pixerate/schemas/genui` gains `UiDreamRequest` and `UiDreamResult` (the `ui_dream` endpoint's bodies: stills, and an optional clip between two of them that is always a ref), `UiDreamAnalysis` (version 1: layout elements with 0–1 boxes, components mapped to the catalog with provenance, states, transitions with named motion, a11y, conflicts and dropped items) and `UiDreamComparison`, now an optional `LookResult.dream`. `@pixerate/schemas/jazz` gains `JazzUiDream` (with `JazzUiDreamMedium` and `JazzUiDreamGroup`, also in Swift), and `JazzDreamDropReason` gains `dismissed`. All additive.
+
+## 2.7.0
+
+### Minor Changes
+
+- d3991cc: Add weekly opportunity contracts to `@pixerate/schemas/insights` (`OpportunitySchema`, `OpportunityStatusSchema`, `OpportunityMetricsSchema`, `OpportunityFunnelDropSchema`, `OpportunityScorePartsSchema`, `OpportunityStatusUpdateSchema`) with generated Swift types, for piggyback's `OpportunitySynthesizer` and opportunities route (Pixerate/piggyback#18).
+
+## 2.6.0
+
+### Minor Changes
+
+- b0a4da4: Fallbacks for data visuals and paradigms (Pixerate/surreal-ui#38): `UiDescriptor.fallback` names the baseline type an item falls back to where it can't run (no WebGL or script, reduced motion), matching `UIComponentType.fallback`. `UiFallbackSchema` (`{ implements, props }`) is what a provider's runtime makes from the item's data, and `UiTablePropsSchema` (`caption`, `columns`, `rows`, `rowHeaders`) is the baseline `table`'s props, so providers can produce a table fallback without depending on a component library. JSON Schemas exported.
+
+## 2.5.0
+
+### Minor Changes
+
+- 6d3070e: Jazz usage proposals (Pixerate/jazz#53): a `usage-friction` proposal kind, optional `routes` on `JazzDomain` (route-template prefixes that map a screen to a domain), and `JazzUsageOpportunity` (with `JazzUsageMetrics`, `JazzUsageFunnelDrop` and `JazzUsageReportStatus`), the shape a host maps its usage source's opportunities to.
+
+## 2.4.0
+
+### Minor Changes
+
+- 861c521: Add milestone events (`action: "milestone"` and `milestone: { name, props? }`), versioned flow specs (`FlowSpecSchema`), `flow_progress` on `SessionSummary`, `flow_id` on `Finding`, and generated Swift types (`Insights.swift`) for `@pixerate/schemas/insights`.
+
 ## 2.3.0
 
 ### Minor Changes

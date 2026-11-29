@@ -17,6 +17,7 @@ const MODULES = [
   { module: 'jazz', file: 'Jazz.swift' },
   { module: 'skills', file: 'Skills.swift' },
   { module: 'agent', file: 'Agent.swift' },
+  { module: 'insights', file: 'Insights.swift' },
   { module: 'genui', file: 'Genui.swift' }
 ];
 
@@ -388,7 +389,10 @@ class Generator {
       }
     }
     if (variants || Array.isArray(def.type)) {
-      return docComment(def.description) + `public typealias ${name} = JSONValue\n`;
+      const reason = variants
+        ? `union of ${variants.map((v) => v.type ?? (v.$ref ? refName(v.$ref) : '?')).join(' | ')}`
+        : `multi-type (${def.type.join(' | ')})`;
+      return docComment(def.description) + `public typealias ${name} = ${this.fallback(ctx, name, reason)}\n`;
     }
     return null;
   }

@@ -130,6 +130,58 @@ public enum UiComponentGroup: String, Codable, Sendable, CaseIterable {
     case paradigm = "paradigm"
 }
 
+public enum UiDreamComponentMatch: String, Codable, Sendable, CaseIterable {
+    case catalog = "catalog"
+    case close = "close"
+    case newType = "new-type"
+    case unmapped = "unmapped"
+}
+
+public enum UiDreamDropReason: String, Codable, Sendable, CaseIterable {
+    case embellishment = "embellishment"
+    case invented = "invented"
+    case inconsistent = "inconsistent"
+    case unmapped = "unmapped"
+}
+
+public enum UiDreamMedium: String, Codable, Sendable, CaseIterable {
+    case stills = "stills"
+    case clip = "clip"
+}
+
+public enum UiDreamMotionKind: String, Codable, Sendable, CaseIterable {
+    case none = "none"
+    case fade = "fade"
+    case slide = "slide"
+    case scale = "scale"
+    case expand = "expand"
+    case morph = "morph"
+    case sharedElement = "shared-element"
+    case stagger = "stagger"
+    case spring = "spring"
+    case followPointer = "follow-pointer"
+}
+
+public enum UiDreamProvenance: String, Codable, Sendable, CaseIterable {
+    case requested = "requested"
+    case implied = "implied"
+    case embellishment = "embellishment"
+}
+
+public enum UiDreamTriggerKind: String, Codable, Sendable, CaseIterable {
+    case click = "click"
+    case hover = "hover"
+    case focus = "focus"
+    case press = "press"
+    case drag = "drag"
+    case swipe = "swipe"
+    case scroll = "scroll"
+    case pinch = "pinch"
+    case keyboard = "keyboard"
+    case timer = "timer"
+    case data = "data"
+}
+
 public struct ActionItem: Codable, Sendable, Equatable {
     public var icon: String?
     public var text: String
@@ -3149,6 +3201,8 @@ public struct LookResult: Codable, Sendable, Equatable {
     /// Overall, from a look check; 1 is a perfect match to the aesthetic
     public var score: Double?
     public var aesthetic: UiAestheticRef?
+    /// How the result compares with the UI dream it was built from
+    public var dream: UiDreamComparison?
 
     enum CodingKeys: String, CodingKey {
         case pictures = "pictures"
@@ -3156,6 +3210,7 @@ public struct LookResult: Codable, Sendable, Equatable {
         case findings = "findings"
         case score = "score"
         case aesthetic = "aesthetic"
+        case dream = "dream"
     }
 
     public init(
@@ -3163,13 +3218,15 @@ public struct LookResult: Codable, Sendable, Equatable {
         checks: [LookCheck] = [],
         findings: [LookFinding] = [],
         score: Double? = nil,
-        aesthetic: UiAestheticRef? = nil
+        aesthetic: UiAestheticRef? = nil,
+        dream: UiDreamComparison? = nil
     ) {
         self.pictures = pictures
         self.checks = checks
         self.findings = findings
         self.score = score
         self.aesthetic = aesthetic
+        self.dream = dream
     }
 
     public init(from decoder: Decoder) throws {
@@ -3179,6 +3236,7 @@ public struct LookResult: Codable, Sendable, Equatable {
         self.findings = try container.decodeIfPresent([LookFinding].self, forKey: .findings) ?? []
         self.score = try container.decodeIfPresent(Double.self, forKey: .score)
         self.aesthetic = try container.decodeIfPresent(UiAestheticRef.self, forKey: .aesthetic)
+        self.dream = try container.decodeIfPresent(UiDreamComparison.self, forKey: .dream)
     }
 
     public func encode(to encoder: Encoder) throws {
@@ -3188,6 +3246,7 @@ public struct LookResult: Codable, Sendable, Equatable {
         try container.encode(findings, forKey: .findings)
         try container.encodeIfPresent(score, forKey: .score)
         try container.encodeIfPresent(aesthetic, forKey: .aesthetic)
+        try container.encodeIfPresent(dream, forKey: .dream)
     }
 }
 
@@ -5984,6 +6043,8 @@ public struct UiDescriptor: Codable, Sendable, Equatable {
     public var swiftReady: Bool?
     /// Example props or data, for previews and checks
     public var example: [String: JsonValue]?
+    /// For a data visual or paradigm: the baseline type its runtime's fallback(data) renders as (UiFallbackSchema)
+    public var fallback: String?
     /// Changes whenever the item's output changes, so a sync can tell
     public var contentHash: String?
 
@@ -5994,6 +6055,7 @@ public struct UiDescriptor: Codable, Sendable, Equatable {
         case platforms = "platforms"
         case swiftReady = "swiftReady"
         case example = "example"
+        case fallback = "fallback"
         case contentHash = "contentHash"
     }
 
@@ -6004,6 +6066,7 @@ public struct UiDescriptor: Codable, Sendable, Equatable {
         platforms: [PlatformTarget] = [],
         swiftReady: Bool? = nil,
         example: [String: JsonValue]? = nil,
+        fallback: String? = nil,
         contentHash: String? = nil
     ) {
         self.implements = implements
@@ -6012,6 +6075,7 @@ public struct UiDescriptor: Codable, Sendable, Equatable {
         self.platforms = platforms
         self.swiftReady = swiftReady
         self.example = example
+        self.fallback = fallback
         self.contentHash = contentHash
     }
 
@@ -6023,6 +6087,7 @@ public struct UiDescriptor: Codable, Sendable, Equatable {
         self.platforms = try container.decodeIfPresent([PlatformTarget].self, forKey: .platforms) ?? []
         self.swiftReady = try container.decodeIfPresent(Bool.self, forKey: .swiftReady)
         self.example = try container.decodeIfPresent([String: JsonValue].self, forKey: .example)
+        self.fallback = try container.decodeIfPresent(String.self, forKey: .fallback)
         self.contentHash = try container.decodeIfPresent(String.self, forKey: .contentHash)
     }
 
@@ -6034,7 +6099,1336 @@ public struct UiDescriptor: Codable, Sendable, Equatable {
         try container.encode(platforms, forKey: .platforms)
         try container.encodeIfPresent(swiftReady, forKey: .swiftReady)
         try container.encodeIfPresent(example, forKey: .example)
+        try container.encodeIfPresent(fallback, forKey: .fallback)
         try container.encodeIfPresent(contentHash, forKey: .contentHash)
+    }
+}
+
+/// The target viewport; boxes are fractions of a frame, not of this
+public struct UiDreamAnalysisViewport: Codable, Sendable, Equatable {
+    /// CSS px
+    public var width: Int
+    /// CSS px
+    public var height: Int
+
+    enum CodingKeys: String, CodingKey {
+        case width = "width"
+        case height = "height"
+    }
+
+    public init(
+        width: Int,
+        height: Int
+    ) {
+        self.width = width
+        self.height = height
+    }
+
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        self.width = try container.decode(Int.self, forKey: .width)
+        self.height = try container.decode(Int.self, forKey: .height)
+    }
+
+    public func encode(to encoder: Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encode(width, forKey: .width)
+        try container.encode(height, forKey: .height)
+    }
+}
+
+public struct UiDreamAnalysisA11y: Codable, Sendable, Equatable {
+    /// Key → what it does; folds into UiA11y.keyboard
+    public var keyboard: [String: String]
+    /// Component ids in focus order
+    public var focusOrder: [String]?
+
+    enum CodingKeys: String, CodingKey {
+        case keyboard = "keyboard"
+        case focusOrder = "focusOrder"
+    }
+
+    public init(
+        keyboard: [String: String] = [:],
+        focusOrder: [String]? = nil
+    ) {
+        self.keyboard = keyboard
+        self.focusOrder = focusOrder
+    }
+
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        self.keyboard = try container.decodeIfPresent([String: String].self, forKey: .keyboard) ?? [:]
+        self.focusOrder = try container.decodeIfPresent([String].self, forKey: .focusOrder)
+    }
+
+    public func encode(to encoder: Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encode(keyboard, forKey: .keyboard)
+        try container.encodeIfPresent(focusOrder, forKey: .focusOrder)
+    }
+}
+
+public struct UiDreamAnalysisConflictsItem: Codable, Sendable, Equatable {
+    /// The aesthetic rule it contradicts
+    public var ruleId: String?
+    public var text: String
+
+    enum CodingKeys: String, CodingKey {
+        case ruleId = "ruleId"
+        case text = "text"
+    }
+
+    public init(
+        ruleId: String? = nil,
+        text: String
+    ) {
+        self.ruleId = ruleId
+        self.text = text
+    }
+
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        self.ruleId = try container.decodeIfPresent(String.self, forKey: .ruleId)
+        self.text = try container.decode(String.self, forKey: .text)
+    }
+
+    public func encode(to encoder: Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encodeIfPresent(ruleId, forKey: .ruleId)
+        try container.encode(text, forKey: .text)
+    }
+}
+
+public struct UiDreamAnalysisDroppedItem: Codable, Sendable, Equatable {
+    public var what: String
+    public var reason: UiDreamDropReason
+
+    enum CodingKeys: String, CodingKey {
+        case what = "what"
+        case reason = "reason"
+    }
+
+    public init(
+        what: String,
+        reason: UiDreamDropReason
+    ) {
+        self.what = what
+        self.reason = reason
+    }
+
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        self.what = try container.decode(String.self, forKey: .what)
+        self.reason = try container.decode(UiDreamDropReason.self, forKey: .reason)
+    }
+
+    public func encode(to encoder: Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encode(what, forKey: .what)
+        try container.encode(reason, forKey: .reason)
+    }
+}
+
+public struct UiDreamAnalysis: Codable, Sendable, Equatable {
+    public var version: Double
+    /// The UiDreamResult it analyses
+    public var dreamId: String
+    /// The vision model that analysed it
+    public var model: String
+    public var brief: String
+    /// The target viewport; boxes are fractions of a frame, not of this
+    public var viewport: UiDreamAnalysisViewport
+    public var elements: [UiDreamElement]
+    public var components: [UiDreamComponent]
+    public var states: [UiDreamState]
+    public var transitions: [UiDreamTransition]
+    public var a11y: UiDreamAnalysisA11y?
+    /// Where the dream contradicts the aesthetic: the skill wins
+    public var conflicts: [UiDreamAnalysisConflictsItem]
+    public var dropped: [UiDreamAnalysisDroppedItem]
+
+    enum CodingKeys: String, CodingKey {
+        case version = "version"
+        case dreamId = "dreamId"
+        case model = "model"
+        case brief = "brief"
+        case viewport = "viewport"
+        case elements = "elements"
+        case components = "components"
+        case states = "states"
+        case transitions = "transitions"
+        case a11y = "a11y"
+        case conflicts = "conflicts"
+        case dropped = "dropped"
+    }
+
+    public init(
+        version: Double,
+        dreamId: String,
+        model: String,
+        brief: String,
+        viewport: UiDreamAnalysisViewport,
+        elements: [UiDreamElement] = [],
+        components: [UiDreamComponent] = [],
+        states: [UiDreamState] = [],
+        transitions: [UiDreamTransition] = [],
+        a11y: UiDreamAnalysisA11y? = nil,
+        conflicts: [UiDreamAnalysisConflictsItem] = [],
+        dropped: [UiDreamAnalysisDroppedItem] = []
+    ) {
+        self.version = version
+        self.dreamId = dreamId
+        self.model = model
+        self.brief = brief
+        self.viewport = viewport
+        self.elements = elements
+        self.components = components
+        self.states = states
+        self.transitions = transitions
+        self.a11y = a11y
+        self.conflicts = conflicts
+        self.dropped = dropped
+    }
+
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        self.version = try container.decode(Double.self, forKey: .version)
+        self.dreamId = try container.decode(String.self, forKey: .dreamId)
+        self.model = try container.decode(String.self, forKey: .model)
+        self.brief = try container.decode(String.self, forKey: .brief)
+        self.viewport = try container.decode(UiDreamAnalysisViewport.self, forKey: .viewport)
+        self.elements = try container.decodeIfPresent([UiDreamElement].self, forKey: .elements) ?? []
+        self.components = try container.decodeIfPresent([UiDreamComponent].self, forKey: .components) ?? []
+        self.states = try container.decodeIfPresent([UiDreamState].self, forKey: .states) ?? []
+        self.transitions = try container.decodeIfPresent([UiDreamTransition].self, forKey: .transitions) ?? []
+        self.a11y = try container.decodeIfPresent(UiDreamAnalysisA11y.self, forKey: .a11y)
+        self.conflicts = try container.decodeIfPresent([UiDreamAnalysisConflictsItem].self, forKey: .conflicts) ?? []
+        self.dropped = try container.decodeIfPresent([UiDreamAnalysisDroppedItem].self, forKey: .dropped) ?? []
+    }
+
+    public func encode(to encoder: Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encode(version, forKey: .version)
+        try container.encode(dreamId, forKey: .dreamId)
+        try container.encode(model, forKey: .model)
+        try container.encode(brief, forKey: .brief)
+        try container.encode(viewport, forKey: .viewport)
+        try container.encode(elements, forKey: .elements)
+        try container.encode(components, forKey: .components)
+        try container.encode(states, forKey: .states)
+        try container.encode(transitions, forKey: .transitions)
+        try container.encodeIfPresent(a11y, forKey: .a11y)
+        try container.encode(conflicts, forKey: .conflicts)
+        try container.encode(dropped, forKey: .dropped)
+    }
+}
+
+public struct UiDreamBox: Codable, Sendable, Equatable {
+    public var frameId: String
+    /// Left edge, as a fraction of the frame's width
+    public var x: Double
+    /// Top edge, as a fraction of the frame's height
+    public var y: Double
+    /// Width, as a fraction of the frame's width
+    public var w: Double
+    /// Height, as a fraction of the frame's height
+    public var h: Double
+
+    enum CodingKeys: String, CodingKey {
+        case frameId = "frameId"
+        case x = "x"
+        case y = "y"
+        case w = "w"
+        case h = "h"
+    }
+
+    public init(
+        frameId: String,
+        x: Double,
+        y: Double,
+        w: Double,
+        h: Double
+    ) {
+        self.frameId = frameId
+        self.x = x
+        self.y = y
+        self.w = w
+        self.h = h
+    }
+
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        self.frameId = try container.decode(String.self, forKey: .frameId)
+        self.x = try container.decode(Double.self, forKey: .x)
+        self.y = try container.decode(Double.self, forKey: .y)
+        self.w = try container.decode(Double.self, forKey: .w)
+        self.h = try container.decode(Double.self, forKey: .h)
+    }
+
+    public func encode(to encoder: Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encode(frameId, forKey: .frameId)
+        try container.encode(x, forKey: .x)
+        try container.encode(y, forKey: .y)
+        try container.encode(w, forKey: .w)
+        try container.encode(h, forKey: .h)
+    }
+}
+
+public struct UiDreamClip: Codable, Sendable, Equatable {
+    /// Storage path or URL of the video
+    public var ref: String
+    /// e.g. 'video/mp4'
+    public var mimeType: String
+    public var durationMs: Int
+    public var width: Int
+    public var height: Int
+    /// Frames extracted at fixed times, for analysis and comparison; each has atMs
+    public var keyframes: [UiDreamFrame]
+
+    enum CodingKeys: String, CodingKey {
+        case ref = "ref"
+        case mimeType = "mimeType"
+        case durationMs = "durationMs"
+        case width = "width"
+        case height = "height"
+        case keyframes = "keyframes"
+    }
+
+    public init(
+        ref: String,
+        mimeType: String,
+        durationMs: Int,
+        width: Int,
+        height: Int,
+        keyframes: [UiDreamFrame] = []
+    ) {
+        self.ref = ref
+        self.mimeType = mimeType
+        self.durationMs = durationMs
+        self.width = width
+        self.height = height
+        self.keyframes = keyframes
+    }
+
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        self.ref = try container.decode(String.self, forKey: .ref)
+        self.mimeType = try container.decode(String.self, forKey: .mimeType)
+        self.durationMs = try container.decode(Int.self, forKey: .durationMs)
+        self.width = try container.decode(Int.self, forKey: .width)
+        self.height = try container.decode(Int.self, forKey: .height)
+        self.keyframes = try container.decodeIfPresent([UiDreamFrame].self, forKey: .keyframes) ?? []
+    }
+
+    public func encode(to encoder: Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encode(ref, forKey: .ref)
+        try container.encode(mimeType, forKey: .mimeType)
+        try container.encode(durationMs, forKey: .durationMs)
+        try container.encode(width, forKey: .width)
+        try container.encode(height, forKey: .height)
+        try container.encode(keyframes, forKey: .keyframes)
+    }
+}
+
+public struct UiDreamClipPlan: Codable, Sendable, Equatable {
+    /// The still the clip starts on (the video model's first frame)
+    public var fromFrame: String
+    /// The still the clip ends on (the video model's last frame)
+    public var toFrame: String
+    /// What happens, e.g. 'drag the third card to the top of the list'
+    public var interaction: String
+    /// Clip length in seconds, 4 to 8
+    public var durationSeconds: Int
+
+    enum CodingKeys: String, CodingKey {
+        case fromFrame = "fromFrame"
+        case toFrame = "toFrame"
+        case interaction = "interaction"
+        case durationSeconds = "durationSeconds"
+    }
+
+    public init(
+        fromFrame: String,
+        toFrame: String,
+        interaction: String,
+        durationSeconds: Int
+    ) {
+        self.fromFrame = fromFrame
+        self.toFrame = toFrame
+        self.interaction = interaction
+        self.durationSeconds = durationSeconds
+    }
+
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        self.fromFrame = try container.decode(String.self, forKey: .fromFrame)
+        self.toFrame = try container.decode(String.self, forKey: .toFrame)
+        self.interaction = try container.decode(String.self, forKey: .interaction)
+        self.durationSeconds = try container.decode(Int.self, forKey: .durationSeconds)
+    }
+
+    public func encode(to encoder: Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encode(fromFrame, forKey: .fromFrame)
+        try container.encode(toFrame, forKey: .toFrame)
+        try container.encode(interaction, forKey: .interaction)
+        try container.encode(durationSeconds, forKey: .durationSeconds)
+    }
+}
+
+public struct UiDreamComparison: Codable, Sendable, Equatable {
+    /// The UiDreamResult compared against
+    public var dreamId: String?
+    public var pairs: [UiDreamComparisonPair]
+    /// Overall structural match; 1 is a perfect match
+    public var score: Double
+    /// The comparison's findings, also in LookResult.findings with referenceId 'dream:<frameId>'
+    public var findings: [LookFinding]
+
+    enum CodingKeys: String, CodingKey {
+        case dreamId = "dreamId"
+        case pairs = "pairs"
+        case score = "score"
+        case findings = "findings"
+    }
+
+    public init(
+        dreamId: String? = nil,
+        pairs: [UiDreamComparisonPair] = [],
+        score: Double,
+        findings: [LookFinding] = []
+    ) {
+        self.dreamId = dreamId
+        self.pairs = pairs
+        self.score = score
+        self.findings = findings
+    }
+
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        self.dreamId = try container.decodeIfPresent(String.self, forKey: .dreamId)
+        self.pairs = try container.decodeIfPresent([UiDreamComparisonPair].self, forKey: .pairs) ?? []
+        self.score = try container.decode(Double.self, forKey: .score)
+        self.findings = try container.decodeIfPresent([LookFinding].self, forKey: .findings) ?? []
+    }
+
+    public func encode(to encoder: Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encodeIfPresent(dreamId, forKey: .dreamId)
+        try container.encode(pairs, forKey: .pairs)
+        try container.encode(score, forKey: .score)
+        try container.encode(findings, forKey: .findings)
+    }
+}
+
+public struct UiDreamComparisonPair: Codable, Sendable, Equatable {
+    /// The dream frame
+    public var frameId: String
+    /// Index into LookResult.pictures
+    public var picture: Int
+    /// The state both show
+    public var state: String
+    /// Analysis component ids found in the picture
+    public var componentsPresent: [String]
+    /// Analysis component ids not found in the picture
+    public var missing: [String]
+    /// What the picture has that the dream doesn't, described
+    public var extra: [String]
+    /// How closely the layout matches; 1 is the same arrangement
+    public var layoutMatch: Double
+
+    enum CodingKeys: String, CodingKey {
+        case frameId = "frameId"
+        case picture = "picture"
+        case state = "state"
+        case componentsPresent = "componentsPresent"
+        case missing = "missing"
+        case extra = "extra"
+        case layoutMatch = "layoutMatch"
+    }
+
+    public init(
+        frameId: String,
+        picture: Int,
+        state: String,
+        componentsPresent: [String] = [],
+        missing: [String] = [],
+        extra: [String] = [],
+        layoutMatch: Double
+    ) {
+        self.frameId = frameId
+        self.picture = picture
+        self.state = state
+        self.componentsPresent = componentsPresent
+        self.missing = missing
+        self.extra = extra
+        self.layoutMatch = layoutMatch
+    }
+
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        self.frameId = try container.decode(String.self, forKey: .frameId)
+        self.picture = try container.decode(Int.self, forKey: .picture)
+        self.state = try container.decode(String.self, forKey: .state)
+        self.componentsPresent = try container.decodeIfPresent([String].self, forKey: .componentsPresent) ?? []
+        self.missing = try container.decodeIfPresent([String].self, forKey: .missing) ?? []
+        self.extra = try container.decodeIfPresent([String].self, forKey: .extra) ?? []
+        self.layoutMatch = try container.decode(Double.self, forKey: .layoutMatch)
+    }
+
+    public func encode(to encoder: Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encode(frameId, forKey: .frameId)
+        try container.encode(picture, forKey: .picture)
+        try container.encode(state, forKey: .state)
+        try container.encode(componentsPresent, forKey: .componentsPresent)
+        try container.encode(missing, forKey: .missing)
+        try container.encode(extra, forKey: .extra)
+        try container.encode(layoutMatch, forKey: .layoutMatch)
+    }
+}
+
+public struct UiDreamComponent: Codable, Sendable, Equatable {
+    public var id: String
+    /// The layout elements it covers
+    public var elementIds: [String]
+    /// A UIComponentType.id from the catalog, or a proposed id for a new type
+    public var componentTypeId: String
+    public var match: UiDreamComponentMatch
+    /// For a new type: which group it belongs to
+    public var group: UiComponentGroup?
+    public var confidence: Double
+    /// Guessed props (label, variant, size); placeholder text is listed in inventedText
+    public var props: [String: JSONValue?]?
+    /// Copy the dream made up: never used verbatim
+    public var inventedText: [String]?
+    public var provenance: UiDreamProvenance
+
+    enum CodingKeys: String, CodingKey {
+        case id = "id"
+        case elementIds = "elementIds"
+        case componentTypeId = "componentTypeId"
+        case match = "match"
+        case group = "group"
+        case confidence = "confidence"
+        case props = "props"
+        case inventedText = "inventedText"
+        case provenance = "provenance"
+    }
+
+    public init(
+        id: String,
+        elementIds: [String],
+        componentTypeId: String,
+        match: UiDreamComponentMatch,
+        group: UiComponentGroup? = nil,
+        confidence: Double,
+        props: [String: JSONValue?]? = nil,
+        inventedText: [String]? = nil,
+        provenance: UiDreamProvenance
+    ) {
+        self.id = id
+        self.elementIds = elementIds
+        self.componentTypeId = componentTypeId
+        self.match = match
+        self.group = group
+        self.confidence = confidence
+        self.props = props
+        self.inventedText = inventedText
+        self.provenance = provenance
+    }
+
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        self.id = try container.decode(String.self, forKey: .id)
+        self.elementIds = try container.decode([String].self, forKey: .elementIds)
+        self.componentTypeId = try container.decode(String.self, forKey: .componentTypeId)
+        self.match = try container.decode(UiDreamComponentMatch.self, forKey: .match)
+        self.group = try container.decodeIfPresent(UiComponentGroup.self, forKey: .group)
+        self.confidence = try container.decode(Double.self, forKey: .confidence)
+        self.props = try container.decodeIfPresent([String: JSONValue?].self, forKey: .props)
+        self.inventedText = try container.decodeIfPresent([String].self, forKey: .inventedText)
+        self.provenance = try container.decode(UiDreamProvenance.self, forKey: .provenance)
+    }
+
+    public func encode(to encoder: Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encode(id, forKey: .id)
+        try container.encode(elementIds, forKey: .elementIds)
+        try container.encode(componentTypeId, forKey: .componentTypeId)
+        try container.encode(match, forKey: .match)
+        try container.encodeIfPresent(group, forKey: .group)
+        try container.encode(confidence, forKey: .confidence)
+        try container.encodeIfPresent(props, forKey: .props)
+        try container.encodeIfPresent(inventedText, forKey: .inventedText)
+        try container.encode(provenance, forKey: .provenance)
+    }
+}
+
+public struct UiDreamElement: Codable, Sendable, Equatable {
+    public var id: String
+    public var parentId: String?
+    /// What it is, e.g. 'primary action', 'results list'
+    public var label: String
+    public var boxes: [UiDreamBox]
+    /// How its children are laid out
+    public var layout: UiDreamLayout?
+
+    enum CodingKeys: String, CodingKey {
+        case id = "id"
+        case parentId = "parentId"
+        case label = "label"
+        case boxes = "boxes"
+        case layout = "layout"
+    }
+
+    public init(
+        id: String,
+        parentId: String? = nil,
+        label: String,
+        boxes: [UiDreamBox] = [],
+        layout: UiDreamLayout? = nil
+    ) {
+        self.id = id
+        self.parentId = parentId
+        self.label = label
+        self.boxes = boxes
+        self.layout = layout
+    }
+
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        self.id = try container.decode(String.self, forKey: .id)
+        self.parentId = try container.decodeIfPresent(String.self, forKey: .parentId)
+        self.label = try container.decode(String.self, forKey: .label)
+        self.boxes = try container.decodeIfPresent([UiDreamBox].self, forKey: .boxes) ?? []
+        self.layout = try container.decodeIfPresent(UiDreamLayout.self, forKey: .layout)
+    }
+
+    public func encode(to encoder: Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encode(id, forKey: .id)
+        try container.encodeIfPresent(parentId, forKey: .parentId)
+        try container.encode(label, forKey: .label)
+        try container.encode(boxes, forKey: .boxes)
+        try container.encodeIfPresent(layout, forKey: .layout)
+    }
+}
+
+public struct UiDreamFrame: Codable, Sendable, Equatable {
+    /// The frame id from the request (for a keyframe, its own id)
+    public var id: String
+    public var state: String
+    /// Storage path or URL of the image, or a PNG, JPEG or WebP data URL
+    public var ref: String
+    /// The image's own px; it may differ from the target viewport
+    public var width: Int
+    /// The image's own px; it may differ from the target viewport
+    public var height: Int
+    /// For a clip keyframe: where in the clip it was taken
+    public var atMs: Int?
+
+    enum CodingKeys: String, CodingKey {
+        case id = "id"
+        case state = "state"
+        case ref = "ref"
+        case width = "width"
+        case height = "height"
+        case atMs = "atMs"
+    }
+
+    public init(
+        id: String,
+        state: String,
+        ref: String,
+        width: Int,
+        height: Int,
+        atMs: Int? = nil
+    ) {
+        self.id = id
+        self.state = state
+        self.ref = ref
+        self.width = width
+        self.height = height
+        self.atMs = atMs
+    }
+
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        self.id = try container.decode(String.self, forKey: .id)
+        self.state = try container.decode(String.self, forKey: .state)
+        self.ref = try container.decode(String.self, forKey: .ref)
+        self.width = try container.decode(Int.self, forKey: .width)
+        self.height = try container.decode(Int.self, forKey: .height)
+        self.atMs = try container.decodeIfPresent(Int.self, forKey: .atMs)
+    }
+
+    public func encode(to encoder: Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encode(id, forKey: .id)
+        try container.encode(state, forKey: .state)
+        try container.encode(ref, forKey: .ref)
+        try container.encode(width, forKey: .width)
+        try container.encode(height, forKey: .height)
+        try container.encodeIfPresent(atMs, forKey: .atMs)
+    }
+}
+
+public struct UiDreamFramePlan: Codable, Sendable, Equatable {
+    /// Frame id, unique in the request, e.g. 'default' or 'f1'
+    public var id: String
+    /// The state it shows, e.g. 'default', 'hover', 'open', 'empty', 'loading', 'error'
+    public var state: String
+    /// What this frame should show, e.g. 'the menu open with three items'
+    public var note: String?
+
+    enum CodingKeys: String, CodingKey {
+        case id = "id"
+        case state = "state"
+        case note = "note"
+    }
+
+    public init(
+        id: String,
+        state: String,
+        note: String? = nil
+    ) {
+        self.id = id
+        self.state = state
+        self.note = note
+    }
+
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        self.id = try container.decode(String.self, forKey: .id)
+        self.state = try container.decode(String.self, forKey: .state)
+        self.note = try container.decodeIfPresent(String.self, forKey: .note)
+    }
+
+    public func encode(to encoder: Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encode(id, forKey: .id)
+        try container.encode(state, forKey: .state)
+        try container.encodeIfPresent(note, forKey: .note)
+    }
+}
+
+public struct UiDreamFuel: Codable, Sendable, Equatable {
+    /// Fuel charged for this dream
+    public var charged: Int
+    /// Remaining balance after dreaming
+    public var balance: Int?
+
+    enum CodingKeys: String, CodingKey {
+        case charged = "charged"
+        case balance = "balance"
+    }
+
+    public init(
+        charged: Int,
+        balance: Int? = nil
+    ) {
+        self.charged = charged
+        self.balance = balance
+    }
+
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        self.charged = try container.decode(Int.self, forKey: .charged)
+        self.balance = try container.decodeIfPresent(Int.self, forKey: .balance)
+    }
+
+    public func encode(to encoder: Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encode(charged, forKey: .charged)
+        try container.encodeIfPresent(balance, forKey: .balance)
+    }
+}
+
+public enum UiDreamLayoutDirection: String, Codable, Sendable, CaseIterable {
+    case row = "row"
+    case column = "column"
+    case grid = "grid"
+    case stack = "stack"
+    case overlay = "overlay"
+}
+
+public enum UiDreamLayoutAlign: String, Codable, Sendable, CaseIterable {
+    case start = "start"
+    case center = "center"
+    case end = "end"
+    case stretch = "stretch"
+    case between = "between"
+}
+
+/// A name, never px: the skill sets the spacing
+public enum UiDreamLayoutGap: String, Codable, Sendable, CaseIterable {
+    case tight = "tight"
+    case regular = "regular"
+    case loose = "loose"
+}
+
+public struct UiDreamLayout: Codable, Sendable, Equatable {
+    public var direction: UiDreamLayoutDirection
+    public var align: UiDreamLayoutAlign?
+    /// A name, never px: the skill sets the spacing
+    public var gap: UiDreamLayoutGap?
+    public var wrap: Bool?
+
+    enum CodingKeys: String, CodingKey {
+        case direction = "direction"
+        case align = "align"
+        case gap = "gap"
+        case wrap = "wrap"
+    }
+
+    public init(
+        direction: UiDreamLayoutDirection,
+        align: UiDreamLayoutAlign? = nil,
+        gap: UiDreamLayoutGap? = nil,
+        wrap: Bool? = nil
+    ) {
+        self.direction = direction
+        self.align = align
+        self.gap = gap
+        self.wrap = wrap
+    }
+
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        self.direction = try container.decode(UiDreamLayoutDirection.self, forKey: .direction)
+        self.align = try container.decodeIfPresent(UiDreamLayoutAlign.self, forKey: .align)
+        self.gap = try container.decodeIfPresent(UiDreamLayoutGap.self, forKey: .gap)
+        self.wrap = try container.decodeIfPresent(Bool.self, forKey: .wrap)
+    }
+
+    public func encode(to encoder: Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encode(direction, forKey: .direction)
+        try container.encodeIfPresent(align, forKey: .align)
+        try container.encodeIfPresent(gap, forKey: .gap)
+        try container.encodeIfPresent(wrap, forKey: .wrap)
+    }
+}
+
+public enum UiDreamMotionReducedMotion: String, Codable, Sendable, CaseIterable {
+    case `static` = "static"
+    case fade = "fade"
+    case shorten = "shorten"
+}
+
+public struct UiDreamMotion: Codable, Sendable, Equatable {
+    public var kind: UiDreamMotionKind
+    /// A name from UiAestheticProfile.motion.durations, e.g. 'short' (never ms)
+    public var duration: String?
+    /// A name from UiAestheticProfile.motion.easing, e.g. 'standard' (never CSS)
+    public var easing: String?
+    /// e.g. 'list items stagger in after the panel'
+    public var choreography: String?
+    public var reducedMotion: UiDreamMotionReducedMotion?
+
+    enum CodingKeys: String, CodingKey {
+        case kind = "kind"
+        case duration = "duration"
+        case easing = "easing"
+        case choreography = "choreography"
+        case reducedMotion = "reducedMotion"
+    }
+
+    public init(
+        kind: UiDreamMotionKind,
+        duration: String? = nil,
+        easing: String? = nil,
+        choreography: String? = nil,
+        reducedMotion: UiDreamMotionReducedMotion? = nil
+    ) {
+        self.kind = kind
+        self.duration = duration
+        self.easing = easing
+        self.choreography = choreography
+        self.reducedMotion = reducedMotion
+    }
+
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        self.kind = try container.decode(UiDreamMotionKind.self, forKey: .kind)
+        self.duration = try container.decodeIfPresent(String.self, forKey: .duration)
+        self.easing = try container.decodeIfPresent(String.self, forKey: .easing)
+        self.choreography = try container.decodeIfPresent(String.self, forKey: .choreography)
+        self.reducedMotion = try container.decodeIfPresent(UiDreamMotionReducedMotion.self, forKey: .reducedMotion)
+    }
+
+    public func encode(to encoder: Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encode(kind, forKey: .kind)
+        try container.encodeIfPresent(duration, forKey: .duration)
+        try container.encodeIfPresent(easing, forKey: .easing)
+        try container.encodeIfPresent(choreography, forKey: .choreography)
+        try container.encodeIfPresent(reducedMotion, forKey: .reducedMotion)
+    }
+}
+
+public struct UiDreamRequest: Codable, Sendable, Equatable {
+    /// The user's request, as given
+    public var brief: String
+    public var target: UiDreamTarget
+    public var medium: UiDreamMedium
+    /// The stills to dream, frame 1 first
+    public var frames: [UiDreamFramePlan]
+    /// Required when medium is 'clip'; absent otherwise
+    public var clip: UiDreamClipPlan?
+    /// Catalog hints: UIComponentType ids
+    public var componentTypeIds: [String]?
+    /// The ui-aesthetic skill to dream in
+    public var aesthetic: UiAestheticRef?
+    /// The model's prompt, built by genui-core
+    public var prompt: String
+    /// Team to bill fuel against when the caller belongs to it
+    public var teamId: String?
+
+    enum CodingKeys: String, CodingKey {
+        case brief = "brief"
+        case target = "target"
+        case medium = "medium"
+        case frames = "frames"
+        case clip = "clip"
+        case componentTypeIds = "componentTypeIds"
+        case aesthetic = "aesthetic"
+        case prompt = "prompt"
+        case teamId = "teamId"
+    }
+
+    public init(
+        brief: String,
+        target: UiDreamTarget,
+        medium: UiDreamMedium,
+        frames: [UiDreamFramePlan],
+        clip: UiDreamClipPlan? = nil,
+        componentTypeIds: [String]? = nil,
+        aesthetic: UiAestheticRef? = nil,
+        prompt: String,
+        teamId: String? = nil
+    ) {
+        self.brief = brief
+        self.target = target
+        self.medium = medium
+        self.frames = frames
+        self.clip = clip
+        self.componentTypeIds = componentTypeIds
+        self.aesthetic = aesthetic
+        self.prompt = prompt
+        self.teamId = teamId
+    }
+
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        self.brief = try container.decode(String.self, forKey: .brief)
+        self.target = try container.decode(UiDreamTarget.self, forKey: .target)
+        self.medium = try container.decode(UiDreamMedium.self, forKey: .medium)
+        self.frames = try container.decode([UiDreamFramePlan].self, forKey: .frames)
+        self.clip = try container.decodeIfPresent(UiDreamClipPlan.self, forKey: .clip)
+        self.componentTypeIds = try container.decodeIfPresent([String].self, forKey: .componentTypeIds)
+        self.aesthetic = try container.decodeIfPresent(UiAestheticRef.self, forKey: .aesthetic)
+        self.prompt = try container.decode(String.self, forKey: .prompt)
+        self.teamId = try container.decodeIfPresent(String.self, forKey: .teamId)
+    }
+
+    public func encode(to encoder: Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encode(brief, forKey: .brief)
+        try container.encode(target, forKey: .target)
+        try container.encode(medium, forKey: .medium)
+        try container.encode(frames, forKey: .frames)
+        try container.encodeIfPresent(clip, forKey: .clip)
+        try container.encodeIfPresent(componentTypeIds, forKey: .componentTypeIds)
+        try container.encodeIfPresent(aesthetic, forKey: .aesthetic)
+        try container.encode(prompt, forKey: .prompt)
+        try container.encodeIfPresent(teamId, forKey: .teamId)
+    }
+}
+
+public struct UiDreamResult: Codable, Sendable, Equatable {
+    /// The dream's id; analyses and comparisons point at it
+    public var id: String
+    public var medium: UiDreamMedium
+    /// The stills, in request order
+    public var frames: [UiDreamFrame]
+    /// Present when medium is 'clip'
+    public var clip: UiDreamClip?
+    /// The model that made it (for a clip, the video model)
+    public var model: String
+    public var createdAt: String
+    /// Wall time for the whole dream
+    public var latencyMs: Int
+    public var fuel: UiDreamFuel?
+
+    enum CodingKeys: String, CodingKey {
+        case id = "id"
+        case medium = "medium"
+        case frames = "frames"
+        case clip = "clip"
+        case model = "model"
+        case createdAt = "createdAt"
+        case latencyMs = "latencyMs"
+        case fuel = "fuel"
+    }
+
+    public init(
+        id: String,
+        medium: UiDreamMedium,
+        frames: [UiDreamFrame],
+        clip: UiDreamClip? = nil,
+        model: String,
+        createdAt: String,
+        latencyMs: Int,
+        fuel: UiDreamFuel? = nil
+    ) {
+        self.id = id
+        self.medium = medium
+        self.frames = frames
+        self.clip = clip
+        self.model = model
+        self.createdAt = createdAt
+        self.latencyMs = latencyMs
+        self.fuel = fuel
+    }
+
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        self.id = try container.decode(String.self, forKey: .id)
+        self.medium = try container.decode(UiDreamMedium.self, forKey: .medium)
+        self.frames = try container.decode([UiDreamFrame].self, forKey: .frames)
+        self.clip = try container.decodeIfPresent(UiDreamClip.self, forKey: .clip)
+        self.model = try container.decode(String.self, forKey: .model)
+        self.createdAt = try container.decode(String.self, forKey: .createdAt)
+        self.latencyMs = try container.decode(Int.self, forKey: .latencyMs)
+        self.fuel = try container.decodeIfPresent(UiDreamFuel.self, forKey: .fuel)
+    }
+
+    public func encode(to encoder: Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encode(id, forKey: .id)
+        try container.encode(medium, forKey: .medium)
+        try container.encode(frames, forKey: .frames)
+        try container.encodeIfPresent(clip, forKey: .clip)
+        try container.encode(model, forKey: .model)
+        try container.encode(createdAt, forKey: .createdAt)
+        try container.encode(latencyMs, forKey: .latencyMs)
+        try container.encodeIfPresent(fuel, forKey: .fuel)
+    }
+}
+
+public struct UiDreamState: Codable, Sendable, Equatable {
+    public var id: String
+    /// e.g. 'default', 'hover', 'open', 'empty', 'loading', 'error'
+    public var name: String
+    public var frameIds: [String]
+    /// [from, to] in milliseconds from the start of the clip
+    public var clipSpanMs: [JSONValue]?
+    public var values: [UiDreamStateValue]
+
+    enum CodingKeys: String, CodingKey {
+        case id = "id"
+        case name = "name"
+        case frameIds = "frameIds"
+        case clipSpanMs = "clipSpanMs"
+        case values = "values"
+    }
+
+    public init(
+        id: String,
+        name: String,
+        frameIds: [String] = [],
+        clipSpanMs: [JSONValue]? = nil,
+        values: [UiDreamStateValue] = []
+    ) {
+        self.id = id
+        self.name = name
+        self.frameIds = frameIds
+        self.clipSpanMs = clipSpanMs
+        self.values = values
+    }
+
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        self.id = try container.decode(String.self, forKey: .id)
+        self.name = try container.decode(String.self, forKey: .name)
+        self.frameIds = try container.decodeIfPresent([String].self, forKey: .frameIds) ?? []
+        self.clipSpanMs = try container.decodeIfPresent([JSONValue].self, forKey: .clipSpanMs)
+        self.values = try container.decodeIfPresent([UiDreamStateValue].self, forKey: .values) ?? []
+    }
+
+    public func encode(to encoder: Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encode(id, forKey: .id)
+        try container.encode(name, forKey: .name)
+        try container.encode(frameIds, forKey: .frameIds)
+        try container.encodeIfPresent(clipSpanMs, forKey: .clipSpanMs)
+        try container.encode(values, forKey: .values)
+    }
+}
+
+public struct UiDreamStateValue: Codable, Sendable, Equatable {
+    public var componentId: String
+    /// A UiStateField name, e.g. 'open', 'checked', 'value'
+    public var field: String
+    /// A flat JSON value (string, number, boolean or null)
+    public var value: JSONValue?
+
+    enum CodingKeys: String, CodingKey {
+        case componentId = "componentId"
+        case field = "field"
+        case value = "value"
+    }
+
+    public init(
+        componentId: String,
+        field: String,
+        value: JSONValue? = nil
+    ) {
+        self.componentId = componentId
+        self.field = field
+        self.value = value
+    }
+
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        self.componentId = try container.decode(String.self, forKey: .componentId)
+        self.field = try container.decode(String.self, forKey: .field)
+        self.value = try container.decodeIfPresent(JSONValue.self, forKey: .value)
+    }
+
+    public func encode(to encoder: Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encode(componentId, forKey: .componentId)
+        try container.encode(field, forKey: .field)
+        try container.encode(value, forKey: .value)
+    }
+}
+
+public struct UiDreamTarget: Codable, Sendable, Equatable {
+    public var platform: PlatformTarget
+    public var viewport: UiDreamViewport
+    public var themes: [PageThemeMode]
+
+    enum CodingKeys: String, CodingKey {
+        case platform = "platform"
+        case viewport = "viewport"
+        case themes = "themes"
+    }
+
+    public init(
+        platform: PlatformTarget,
+        viewport: UiDreamViewport,
+        themes: [PageThemeMode] = SchemaDefault.decode([PageThemeMode].self, json: "[\"light\"]")
+    ) {
+        self.platform = platform
+        self.viewport = viewport
+        self.themes = themes
+    }
+
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        self.platform = try container.decode(PlatformTarget.self, forKey: .platform)
+        self.viewport = try container.decode(UiDreamViewport.self, forKey: .viewport)
+        self.themes = try container.decodeIfPresent([PageThemeMode].self, forKey: .themes) ?? SchemaDefault.decode([PageThemeMode].self, json: "[\"light\"]")
+    }
+
+    public func encode(to encoder: Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encode(platform, forKey: .platform)
+        try container.encode(viewport, forKey: .viewport)
+        try container.encode(themes, forKey: .themes)
+    }
+}
+
+public struct UiDreamTransitionEvidence: Codable, Sendable, Equatable {
+    public var frameIds: [String]?
+    /// [from, to] in milliseconds from the start of the clip
+    public var clipSpanMs: [JSONValue]?
+
+    enum CodingKeys: String, CodingKey {
+        case frameIds = "frameIds"
+        case clipSpanMs = "clipSpanMs"
+    }
+
+    public init(
+        frameIds: [String]? = nil,
+        clipSpanMs: [JSONValue]? = nil
+    ) {
+        self.frameIds = frameIds
+        self.clipSpanMs = clipSpanMs
+    }
+
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        self.frameIds = try container.decodeIfPresent([String].self, forKey: .frameIds)
+        self.clipSpanMs = try container.decodeIfPresent([JSONValue].self, forKey: .clipSpanMs)
+    }
+
+    public func encode(to encoder: Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encodeIfPresent(frameIds, forKey: .frameIds)
+        try container.encodeIfPresent(clipSpanMs, forKey: .clipSpanMs)
+    }
+}
+
+public struct UiDreamTransition: Codable, Sendable, Equatable {
+    public var id: String
+    /// State id
+    public var from: String
+    /// State id
+    public var to: String
+    public var trigger: UiDreamTrigger
+    /// The UiEvent name it fires, e.g. 'change', 'open'
+    public var event: String?
+    public var motion: UiDreamMotion
+    public var evidence: UiDreamTransitionEvidence
+    public var confidence: Double
+
+    enum CodingKeys: String, CodingKey {
+        case id = "id"
+        case from = "from"
+        case to = "to"
+        case trigger = "trigger"
+        case event = "event"
+        case motion = "motion"
+        case evidence = "evidence"
+        case confidence = "confidence"
+    }
+
+    public init(
+        id: String,
+        from: String,
+        to: String,
+        trigger: UiDreamTrigger,
+        event: String? = nil,
+        motion: UiDreamMotion,
+        evidence: UiDreamTransitionEvidence = SchemaDefault.decode(UiDreamTransitionEvidence.self, json: "{}"),
+        confidence: Double
+    ) {
+        self.id = id
+        self.from = from
+        self.to = to
+        self.trigger = trigger
+        self.event = event
+        self.motion = motion
+        self.evidence = evidence
+        self.confidence = confidence
+    }
+
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        self.id = try container.decode(String.self, forKey: .id)
+        self.from = try container.decode(String.self, forKey: .from)
+        self.to = try container.decode(String.self, forKey: .to)
+        self.trigger = try container.decode(UiDreamTrigger.self, forKey: .trigger)
+        self.event = try container.decodeIfPresent(String.self, forKey: .event)
+        self.motion = try container.decode(UiDreamMotion.self, forKey: .motion)
+        self.evidence = try container.decodeIfPresent(UiDreamTransitionEvidence.self, forKey: .evidence) ?? SchemaDefault.decode(UiDreamTransitionEvidence.self, json: "{}")
+        self.confidence = try container.decode(Double.self, forKey: .confidence)
+    }
+
+    public func encode(to encoder: Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encode(id, forKey: .id)
+        try container.encode(from, forKey: .from)
+        try container.encode(to, forKey: .to)
+        try container.encode(trigger, forKey: .trigger)
+        try container.encodeIfPresent(event, forKey: .event)
+        try container.encode(motion, forKey: .motion)
+        try container.encode(evidence, forKey: .evidence)
+        try container.encode(confidence, forKey: .confidence)
+    }
+}
+
+/// For a drag, swipe, scroll or pinch
+public enum UiDreamTriggerDirection: String, Codable, Sendable, CaseIterable {
+    case up = "up"
+    case down = "down"
+    case left = "left"
+    case right = "right"
+    case `in` = "in"
+    case out = "out"
+}
+
+public struct UiDreamTrigger: Codable, Sendable, Equatable {
+    public var kind: UiDreamTriggerKind
+    /// The component the user acts on
+    public var componentId: String?
+    /// For a keyboard trigger, e.g. 'Enter', 'Escape', 'ArrowDown'
+    public var key: String?
+    /// For a drag, swipe, scroll or pinch
+    public var direction: UiDreamTriggerDirection?
+
+    enum CodingKeys: String, CodingKey {
+        case kind = "kind"
+        case componentId = "componentId"
+        case key = "key"
+        case direction = "direction"
+    }
+
+    public init(
+        kind: UiDreamTriggerKind,
+        componentId: String? = nil,
+        key: String? = nil,
+        direction: UiDreamTriggerDirection? = nil
+    ) {
+        self.kind = kind
+        self.componentId = componentId
+        self.key = key
+        self.direction = direction
+    }
+
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        self.kind = try container.decode(UiDreamTriggerKind.self, forKey: .kind)
+        self.componentId = try container.decodeIfPresent(String.self, forKey: .componentId)
+        self.key = try container.decodeIfPresent(String.self, forKey: .key)
+        self.direction = try container.decodeIfPresent(UiDreamTriggerDirection.self, forKey: .direction)
+    }
+
+    public func encode(to encoder: Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encode(kind, forKey: .kind)
+        try container.encodeIfPresent(componentId, forKey: .componentId)
+        try container.encodeIfPresent(key, forKey: .key)
+        try container.encodeIfPresent(direction, forKey: .direction)
+    }
+}
+
+public struct UiDreamViewport: Codable, Sendable, Equatable {
+    /// CSS px
+    public var width: Int
+    /// CSS px
+    public var height: Int
+
+    enum CodingKeys: String, CodingKey {
+        case width = "width"
+        case height = "height"
+    }
+
+    public init(
+        width: Int,
+        height: Int
+    ) {
+        self.width = width
+        self.height = height
+    }
+
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        self.width = try container.decode(Int.self, forKey: .width)
+        self.height = try container.decode(Int.self, forKey: .height)
+    }
+
+    public func encode(to encoder: Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encode(width, forKey: .width)
+        try container.encode(height, forKey: .height)
     }
 }
 
@@ -6112,6 +7506,38 @@ public struct UIExtractionResult: Codable, Sendable, Equatable {
         try container.encode(code, forKey: .code)
         try container.encodeIfPresent(postamble, forKey: .postamble)
         try container.encodeIfPresent(rawText, forKey: .rawText)
+    }
+}
+
+public struct UiFallback: Codable, Sendable, Equatable {
+    /// The baseline type it renders as, e.g. 'table' or 'progress'
+    public var implements: String
+    /// That type's props, made from the item's data
+    public var props: [String: JsonValue]
+
+    enum CodingKeys: String, CodingKey {
+        case implements = "implements"
+        case props = "props"
+    }
+
+    public init(
+        implements: String,
+        props: [String: JsonValue]
+    ) {
+        self.implements = implements
+        self.props = props
+    }
+
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        self.implements = try container.decode(String.self, forKey: .implements)
+        self.props = try container.decode([String: JsonValue].self, forKey: .props)
+    }
+
+    public func encode(to encoder: Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encode(implements, forKey: .implements)
+        try container.encode(props, forKey: .props)
     }
 }
 
@@ -6341,6 +7767,52 @@ public struct UiStateField: Codable, Sendable, Equatable {
         try container.encodeIfPresent(schema, forKey: .schema)
         try container.encodeIfPresent(event, forKey: .event)
         try container.encodeIfPresent(`description`, forKey: .`description`)
+    }
+}
+
+public struct UiTableProps: Codable, Sendable, Equatable {
+    /// What the table shows; also its accessible name
+    public var caption: String?
+    /// Column headings, in order
+    public var columns: [String]
+    /// Rows of cells, one per column; null for an empty cell
+    public var rows: [[JSONValue?]]
+    /// The first cell of each row names the row (a row header)
+    public var rowHeaders: Bool?
+
+    enum CodingKeys: String, CodingKey {
+        case caption = "caption"
+        case columns = "columns"
+        case rows = "rows"
+        case rowHeaders = "rowHeaders"
+    }
+
+    public init(
+        caption: String? = nil,
+        columns: [String],
+        rows: [[JSONValue?]],
+        rowHeaders: Bool? = nil
+    ) {
+        self.caption = caption
+        self.columns = columns
+        self.rows = rows
+        self.rowHeaders = rowHeaders
+    }
+
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        self.caption = try container.decodeIfPresent(String.self, forKey: .caption)
+        self.columns = try container.decode([String].self, forKey: .columns)
+        self.rows = try container.decode([[JSONValue?]].self, forKey: .rows)
+        self.rowHeaders = try container.decodeIfPresent(Bool.self, forKey: .rowHeaders)
+    }
+
+    public func encode(to encoder: Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encodeIfPresent(caption, forKey: .caption)
+        try container.encode(columns, forKey: .columns)
+        try container.encode(rows, forKey: .rows)
+        try container.encodeIfPresent(rowHeaders, forKey: .rowHeaders)
     }
 }
 
