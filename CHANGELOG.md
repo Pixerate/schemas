@@ -1,5 +1,11 @@
 # @pixerate/schemas
 
+## 2.11.0
+
+### Minor Changes
+
+- 8e22382: Generate Swift `Codable` types for the `genui` module (`Genui.swift`) via `scripts/gen-swift.mjs`, handling colliding enum case names and top-level dictionary/union schemas.
+
 ## 2.10.0
 
 ### Minor Changes
