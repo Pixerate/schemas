@@ -5901,6 +5901,8 @@ public struct UIComponentType: Codable, Sendable, Equatable {
     public var contract: UiComponentContract?
     /// A type id to use where this one can't run (no WebGL, reduced motion)
     public var fallback: String?
+    /// For a data visual or paradigm: what each visual channel shows, and which parts are decoration
+    public var encodings: [UiEncoding]?
     /// ISO timestamp
     public var createdAt: String
     /// ISO timestamp
@@ -5914,6 +5916,7 @@ public struct UIComponentType: Codable, Sendable, Equatable {
         case group = "group"
         case contract = "contract"
         case fallback = "fallback"
+        case encodings = "encodings"
         case createdAt = "createdAt"
         case updatedAt = "updatedAt"
     }
@@ -5926,6 +5929,7 @@ public struct UIComponentType: Codable, Sendable, Equatable {
         group: UiComponentGroup? = nil,
         contract: UiComponentContract? = nil,
         fallback: String? = nil,
+        encodings: [UiEncoding]? = nil,
         createdAt: String,
         updatedAt: String
     ) {
@@ -5936,6 +5940,7 @@ public struct UIComponentType: Codable, Sendable, Equatable {
         self.group = group
         self.contract = contract
         self.fallback = fallback
+        self.encodings = encodings
         self.createdAt = createdAt
         self.updatedAt = updatedAt
     }
@@ -5949,6 +5954,7 @@ public struct UIComponentType: Codable, Sendable, Equatable {
         self.group = try container.decodeIfPresent(UiComponentGroup.self, forKey: .group)
         self.contract = try container.decodeIfPresent(UiComponentContract.self, forKey: .contract)
         self.fallback = try container.decodeIfPresent(String.self, forKey: .fallback)
+        self.encodings = try container.decodeIfPresent([UiEncoding].self, forKey: .encodings)
         self.createdAt = try container.decode(String.self, forKey: .createdAt)
         self.updatedAt = try container.decode(String.self, forKey: .updatedAt)
     }
@@ -5962,6 +5968,7 @@ public struct UIComponentType: Codable, Sendable, Equatable {
         try container.encodeIfPresent(group, forKey: .group)
         try container.encodeIfPresent(contract, forKey: .contract)
         try container.encodeIfPresent(fallback, forKey: .fallback)
+        try container.encodeIfPresent(encodings, forKey: .encodings)
         try container.encode(createdAt, forKey: .createdAt)
         try container.encode(updatedAt, forKey: .updatedAt)
     }
@@ -6045,6 +6052,8 @@ public struct UiDescriptor: Codable, Sendable, Equatable {
     public var example: [String: JsonValue]?
     /// For a data visual or paradigm: the baseline type its runtime's fallback(data) renders as (UiFallbackSchema)
     public var fallback: String?
+    /// For a data visual or paradigm: what each visual channel shows, and which parts are decoration
+    public var encodings: [UiEncoding]?
     /// Changes whenever the item's output changes, so a sync can tell
     public var contentHash: String?
 
@@ -6056,6 +6065,7 @@ public struct UiDescriptor: Codable, Sendable, Equatable {
         case swiftReady = "swiftReady"
         case example = "example"
         case fallback = "fallback"
+        case encodings = "encodings"
         case contentHash = "contentHash"
     }
 
@@ -6067,6 +6077,7 @@ public struct UiDescriptor: Codable, Sendable, Equatable {
         swiftReady: Bool? = nil,
         example: [String: JsonValue]? = nil,
         fallback: String? = nil,
+        encodings: [UiEncoding]? = nil,
         contentHash: String? = nil
     ) {
         self.implements = implements
@@ -6076,6 +6087,7 @@ public struct UiDescriptor: Codable, Sendable, Equatable {
         self.swiftReady = swiftReady
         self.example = example
         self.fallback = fallback
+        self.encodings = encodings
         self.contentHash = contentHash
     }
 
@@ -6088,6 +6100,7 @@ public struct UiDescriptor: Codable, Sendable, Equatable {
         self.swiftReady = try container.decodeIfPresent(Bool.self, forKey: .swiftReady)
         self.example = try container.decodeIfPresent([String: JsonValue].self, forKey: .example)
         self.fallback = try container.decodeIfPresent(String.self, forKey: .fallback)
+        self.encodings = try container.decodeIfPresent([UiEncoding].self, forKey: .encodings)
         self.contentHash = try container.decodeIfPresent(String.self, forKey: .contentHash)
     }
 
@@ -6100,6 +6113,7 @@ public struct UiDescriptor: Codable, Sendable, Equatable {
         try container.encodeIfPresent(swiftReady, forKey: .swiftReady)
         try container.encodeIfPresent(example, forKey: .example)
         try container.encodeIfPresent(fallback, forKey: .fallback)
+        try container.encodeIfPresent(encodings, forKey: .encodings)
         try container.encodeIfPresent(contentHash, forKey: .contentHash)
     }
 }
@@ -7429,6 +7443,52 @@ public struct UiDreamViewport: Codable, Sendable, Equatable {
         var container = encoder.container(keyedBy: CodingKeys.self)
         try container.encode(width, forKey: .width)
         try container.encode(height, forKey: .height)
+    }
+}
+
+public struct UiEncoding: Codable, Sendable, Equatable {
+    /// The visual channel as a reader sees it, e.g. 'Bar length', 'Needle angle', 'Line colour', 'Glow'
+    public var channel: String
+    /// The data it shows, as a path into the props or data, e.g. 'series[].values[]', 'value'; absent for decoration
+    public var field: String?
+    /// What it means, in a sentence, e.g. 'Each bar's length is its value, measured from zero.'
+    public var meaning: String
+    /// True when it shows no data (style or motion only); absent or false when it does
+    public var decoration: Bool?
+
+    enum CodingKeys: String, CodingKey {
+        case channel = "channel"
+        case field = "field"
+        case meaning = "meaning"
+        case decoration = "decoration"
+    }
+
+    public init(
+        channel: String,
+        field: String? = nil,
+        meaning: String,
+        decoration: Bool? = nil
+    ) {
+        self.channel = channel
+        self.field = field
+        self.meaning = meaning
+        self.decoration = decoration
+    }
+
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        self.channel = try container.decode(String.self, forKey: .channel)
+        self.field = try container.decodeIfPresent(String.self, forKey: .field)
+        self.meaning = try container.decode(String.self, forKey: .meaning)
+        self.decoration = try container.decodeIfPresent(Bool.self, forKey: .decoration)
+    }
+
+    public func encode(to encoder: Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encode(channel, forKey: .channel)
+        try container.encodeIfPresent(field, forKey: .field)
+        try container.encode(meaning, forKey: .meaning)
+        try container.encodeIfPresent(decoration, forKey: .decoration)
     }
 }
 
