@@ -182,6 +182,13 @@ public enum UiDreamTriggerKind: String, Codable, Sendable, CaseIterable {
     case data = "data"
 }
 
+/// script: runs JavaScript; webgl: a WebGL context; motion: animates (reduced motion shows it still or falls back)
+public enum UiEngineNeed: String, Codable, Sendable, CaseIterable {
+    case script = "script"
+    case webgl = "webgl"
+    case motion = "motion"
+}
+
 public struct ActionItem: Codable, Sendable, Equatable {
     public var icon: String?
     public var text: String
@@ -5819,6 +5826,52 @@ public struct UiAestheticRule: Codable, Sendable, Equatable {
     }
 }
 
+public struct UiChromePart: Codable, Sendable, Equatable {
+    /// The baseline component type it is, e.g. 'toggle-group', 'button', 'select'
+    public var implements: String
+    /// What it is for, as a reader sees it, e.g. 'View'; also its accessible name
+    public var role: String
+    /// The contract state field it shows and sets (its event reports changes), e.g. 'view'
+    public var binds: String?
+    /// For a choice: each of the bound field's enum values → the label shown for it
+    public var labels: [String: String]?
+
+    enum CodingKeys: String, CodingKey {
+        case implements = "implements"
+        case role = "role"
+        case binds = "binds"
+        case labels = "labels"
+    }
+
+    public init(
+        implements: String,
+        role: String,
+        binds: String? = nil,
+        labels: [String: String]? = nil
+    ) {
+        self.implements = implements
+        self.role = role
+        self.binds = binds
+        self.labels = labels
+    }
+
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        self.implements = try container.decode(String.self, forKey: .implements)
+        self.role = try container.decode(String.self, forKey: .role)
+        self.binds = try container.decodeIfPresent(String.self, forKey: .binds)
+        self.labels = try container.decodeIfPresent([String: String].self, forKey: .labels)
+    }
+
+    public func encode(to encoder: Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encode(implements, forKey: .implements)
+        try container.encode(role, forKey: .role)
+        try container.encodeIfPresent(binds, forKey: .binds)
+        try container.encodeIfPresent(labels, forKey: .labels)
+    }
+}
+
 /// A colour role, e.g. surface, ink, accent, track-on (see UI_COLOR_ROLES)
 ///
 /// Pattern: `^[a-z0-9]+(?:-[a-z0-9]+)*$`
@@ -5903,6 +5956,8 @@ public struct UIComponentType: Codable, Sendable, Equatable {
     public var fallback: String?
     /// For a data visual or paradigm: what each visual channel shows, and which parts are decoration
     public var encodings: [UiEncoding]?
+    /// For a paradigm: the baseline components drawn around the engine (its internal dependencies)
+    public var chrome: [UiChromePart]?
     /// ISO timestamp
     public var createdAt: String
     /// ISO timestamp
@@ -5917,6 +5972,7 @@ public struct UIComponentType: Codable, Sendable, Equatable {
         case contract = "contract"
         case fallback = "fallback"
         case encodings = "encodings"
+        case chrome = "chrome"
         case createdAt = "createdAt"
         case updatedAt = "updatedAt"
     }
@@ -5930,6 +5986,7 @@ public struct UIComponentType: Codable, Sendable, Equatable {
         contract: UiComponentContract? = nil,
         fallback: String? = nil,
         encodings: [UiEncoding]? = nil,
+        chrome: [UiChromePart]? = nil,
         createdAt: String,
         updatedAt: String
     ) {
@@ -5941,6 +5998,7 @@ public struct UIComponentType: Codable, Sendable, Equatable {
         self.contract = contract
         self.fallback = fallback
         self.encodings = encodings
+        self.chrome = chrome
         self.createdAt = createdAt
         self.updatedAt = updatedAt
     }
@@ -5955,6 +6013,7 @@ public struct UIComponentType: Codable, Sendable, Equatable {
         self.contract = try container.decodeIfPresent(UiComponentContract.self, forKey: .contract)
         self.fallback = try container.decodeIfPresent(String.self, forKey: .fallback)
         self.encodings = try container.decodeIfPresent([UiEncoding].self, forKey: .encodings)
+        self.chrome = try container.decodeIfPresent([UiChromePart].self, forKey: .chrome)
         self.createdAt = try container.decode(String.self, forKey: .createdAt)
         self.updatedAt = try container.decode(String.self, forKey: .updatedAt)
     }
@@ -5969,6 +6028,7 @@ public struct UIComponentType: Codable, Sendable, Equatable {
         try container.encodeIfPresent(contract, forKey: .contract)
         try container.encodeIfPresent(fallback, forKey: .fallback)
         try container.encodeIfPresent(encodings, forKey: .encodings)
+        try container.encodeIfPresent(chrome, forKey: .chrome)
         try container.encode(createdAt, forKey: .createdAt)
         try container.encode(updatedAt, forKey: .updatedAt)
     }
@@ -6054,6 +6114,12 @@ public struct UiDescriptor: Codable, Sendable, Equatable {
     public var fallback: String?
     /// For a data visual or paradigm: what each visual channel shows, and which parts are decoration
     public var encodings: [UiEncoding]?
+    /// For a paradigm: the baseline components the host draws around the engine (its internal dependencies)
+    public var chrome: [UiChromePart]?
+    /// For an html-page engine: the strings-only kits its page inlines, e.g. 'page-kit', 'three-kit'; a host serves them beside it
+    public var kits: [String]?
+    /// What the engine needs from the host; where any is missing, the host shows the fallback
+    public var needs: [UiEngineNeed]?
     /// Changes whenever the item's output changes, so a sync can tell
     public var contentHash: String?
 
@@ -6066,6 +6132,9 @@ public struct UiDescriptor: Codable, Sendable, Equatable {
         case example = "example"
         case fallback = "fallback"
         case encodings = "encodings"
+        case chrome = "chrome"
+        case kits = "kits"
+        case needs = "needs"
         case contentHash = "contentHash"
     }
 
@@ -6078,6 +6147,9 @@ public struct UiDescriptor: Codable, Sendable, Equatable {
         example: [String: JsonValue]? = nil,
         fallback: String? = nil,
         encodings: [UiEncoding]? = nil,
+        chrome: [UiChromePart]? = nil,
+        kits: [String]? = nil,
+        needs: [UiEngineNeed]? = nil,
         contentHash: String? = nil
     ) {
         self.implements = implements
@@ -6088,6 +6160,9 @@ public struct UiDescriptor: Codable, Sendable, Equatable {
         self.example = example
         self.fallback = fallback
         self.encodings = encodings
+        self.chrome = chrome
+        self.kits = kits
+        self.needs = needs
         self.contentHash = contentHash
     }
 
@@ -6101,6 +6176,9 @@ public struct UiDescriptor: Codable, Sendable, Equatable {
         self.example = try container.decodeIfPresent([String: JsonValue].self, forKey: .example)
         self.fallback = try container.decodeIfPresent(String.self, forKey: .fallback)
         self.encodings = try container.decodeIfPresent([UiEncoding].self, forKey: .encodings)
+        self.chrome = try container.decodeIfPresent([UiChromePart].self, forKey: .chrome)
+        self.kits = try container.decodeIfPresent([String].self, forKey: .kits)
+        self.needs = try container.decodeIfPresent([UiEngineNeed].self, forKey: .needs)
         self.contentHash = try container.decodeIfPresent(String.self, forKey: .contentHash)
     }
 
@@ -6114,6 +6192,9 @@ public struct UiDescriptor: Codable, Sendable, Equatable {
         try container.encodeIfPresent(example, forKey: .example)
         try container.encodeIfPresent(fallback, forKey: .fallback)
         try container.encodeIfPresent(encodings, forKey: .encodings)
+        try container.encodeIfPresent(chrome, forKey: .chrome)
+        try container.encodeIfPresent(kits, forKey: .kits)
+        try container.encodeIfPresent(needs, forKey: .needs)
         try container.encodeIfPresent(contentHash, forKey: .contentHash)
     }
 }
