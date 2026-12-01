@@ -1061,6 +1061,11 @@
   },
   {
     "module": "genui",
+    "name": "UiEncoding",
+    "file": "genui/UiEncoding.json"
+  },
+  {
+    "module": "genui",
     "name": "UiEvent",
     "file": "genui/UiEvent.json"
   },

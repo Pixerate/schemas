@@ -276,6 +276,38 @@ export const UiTablePropsSchema = z.object({
 export type UiTableProps = z.infer<typeof UiTablePropsSchema>;
 
 /**
+ * How to read one part of a data visual or paradigm: a visual channel (a mark's length, position,
+ * colour, angle, size …) and the data it shows, or, with `decoration`, a part that shows no data
+ * at all (a glow, a texture, a flourish), so readers know not to read it as data. A type's
+ * `encodings` list them in the order a reader would look.
+ */
+export const UiEncodingSchema = z
+  .object({
+    channel: z
+      .string()
+      .min(1)
+      .describe("The visual channel as a reader sees it, e.g. 'Bar length', 'Needle angle', 'Line colour', 'Glow'"),
+    field: z
+      .string()
+      .min(1)
+      .optional()
+      .describe("The data it shows, as a path into the props or data, e.g. 'series[].values[]', 'value'; absent for decoration"),
+    meaning: z
+      .string()
+      .min(1)
+      .describe("What it means, in a sentence, e.g. 'Each bar's length is its value, measured from zero.'"),
+    decoration: z
+      .boolean()
+      .optional()
+      .describe("True when it shows no data (style or motion only); absent or false when it does")
+  })
+  .refine((e) => (e.decoration === true ? e.field === undefined : e.field !== undefined), {
+    message: "An encoding names the field it shows, unless it is decoration, which shows none",
+    path: ["field"]
+  });
+export type UiEncoding = z.infer<typeof UiEncodingSchema>;
+
+/**
  * What a provider (Flair, editor, …) attaches to an item it offers as a UI component. A registry
  * stores it as it is, so a sync copies rather than translates. An item without one isn't UI.
  */
@@ -291,6 +323,10 @@ export const UiDescriptorSchema = z.object({
     .min(1)
     .optional()
     .describe("For a data visual or paradigm: the baseline type its runtime's fallback(data) renders as (UiFallbackSchema)"),
+  encodings: z
+    .array(UiEncodingSchema)
+    .optional()
+    .describe("For a data visual or paradigm: what each visual channel shows, and which parts are decoration"),
   contentHash: z.string().optional().describe("Changes whenever the item's output changes, so a sync can tell")
 });
 export type UiDescriptor = z.infer<typeof UiDescriptorSchema>;
@@ -338,6 +374,10 @@ export const UIComponentTypeSchema = z.object({
   group: UiComponentGroupSchema.optional().describe("Absent means 'baseline'"),
   contract: UiComponentContractSchema.optional(),
   fallback: z.string().optional().describe("A type id to use where this one can't run (no WebGL, reduced motion)"),
+  encodings: z
+    .array(UiEncodingSchema)
+    .optional()
+    .describe("For a data visual or paradigm: what each visual channel shows, and which parts are decoration"),
   createdAt: z.string().describe("ISO timestamp"),
   updatedAt: z.string().describe("ISO timestamp")
 });
