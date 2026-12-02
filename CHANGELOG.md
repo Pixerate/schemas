@@ -1,5 +1,11 @@
 # @pixerate/schemas
 
+## 2.13.0
+
+### Minor Changes
+
+- 80c25ff: Paradigms' chrome and engine kits (Pixerate/surreal-ui#38): `UiChromePart` (a baseline type the host draws around an engine, its `role`, the state field it `binds` and option `labels`) as `chrome` on `UiDescriptor` and `UIComponentType`, and on `UiDescriptor` the strings-only `kits` an `html-page` engine inlines and what it `needs` from the host (`UiEngineNeed`: `script`, `webgl`, `motion`).
+
 ## 2.12.0
 
 ### Minor Changes
