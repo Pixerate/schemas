@@ -70,6 +70,39 @@
       },
       "additionalProperties": false
     },
+    "UiChromePart": {
+      "type": "object",
+      "properties": {
+        "implements": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "description": "The baseline component type it is, e.g. 'toggle-group', 'button', 'select'"
+        },
+        "role": {
+          "type": "string",
+          "minLength": 1,
+          "description": "What it is for, as a reader sees it, e.g. 'View'; also its accessible name"
+        },
+        "binds": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The contract state field it shows and sets (its event reports changes), e.g. 'view'"
+        },
+        "labels": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "For a choice: each of the bound field's enum values → the label shown for it"
+        }
+      },
+      "required": [
+        "implements",
+        "role"
+      ],
+      "additionalProperties": false
+    },
     "UiColorRole": {
       "type": "string",
       "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
@@ -166,6 +199,13 @@
             "$ref": "#/definitions/UiEncoding"
           },
           "description": "For a data visual or paradigm: what each visual channel shows, and which parts are decoration"
+        },
+        "chrome": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/UiChromePart"
+          },
+          "description": "For a paradigm: the baseline components drawn around the engine (its internal dependencies)"
         },
         "createdAt": {
           "type": "string",

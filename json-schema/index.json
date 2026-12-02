@@ -901,6 +901,11 @@
   },
   {
     "module": "genui",
+    "name": "UiChromePart",
+    "file": "genui/UiChromePart.json"
+  },
+  {
+    "module": "genui",
     "name": "UiColorRole",
     "file": "genui/UiColorRole.json"
   },
@@ -1063,6 +1068,11 @@
     "module": "genui",
     "name": "UiEncoding",
     "file": "genui/UiEncoding.json"
+  },
+  {
+    "module": "genui",
+    "name": "UiEngineNeed",
+    "file": "genui/UiEngineNeed.json"
   },
   {
     "module": "genui",
