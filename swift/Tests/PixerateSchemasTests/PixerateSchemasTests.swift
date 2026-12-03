@@ -129,6 +129,21 @@ final class PixerateSchemasTests: XCTestCase {
         XCTAssertEqual(nsParagraph.substring(with: nsRange), "apples\npears\nplums")
     }
 
+    func testJazzTextLeadUnchanged() throws {
+        let req = try roundTrip(JazzTextLeadRequest.self, fixtureName: "jazz_text_lead_request_accepts_unchanged.json")
+        XCTAssertEqual(req.acceptsUnchanged, true)
+
+        let res = try roundTrip(JazzTextLeadResponse.self, fixtureName: "jazz_text_lead_response_unchanged.json")
+        XCTAssertEqual(res.unchanged, true)
+        XCTAssertEqual(res.suggestions, [])
+
+        // Older bodies have neither field.
+        let legacyReq = try roundTrip(JazzTextLeadRequest.self, fixtureName: "jazz_text_lead_request.json")
+        XCTAssertNil(legacyReq.acceptsUnchanged)
+        let legacyRes = try roundTrip(JazzTextLeadResponse.self, fixtureName: "jazz_text_lead_response.json")
+        XCTAssertNil(legacyRes.unchanged)
+    }
+
     func testJazzTextLeadV2AndFeedback() throws {
         let req = try roundTrip(JazzTextLeadV2Request.self, fixtureName: "jazz_text_lead_v2_request.json")
         XCTAssertEqual(req.tier, .server)

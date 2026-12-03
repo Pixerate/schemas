@@ -337,6 +337,25 @@ describe("jazz text-lead contracts (Swash writing partner)", () => {
     assert.equal(JazzTextSuggestionSchema.safeParse({ kind: "unknown", range: { start: 0, end: 1 }, replacement: "x", why: "y" }).success, false);
   });
 
+  it("lets a client opt in to unchanged responses, and older bodies still parse", () => {
+    // Older clients never send the flag, so servers must answer them with a full palette.
+    const legacy = JazzTextLeadRequestSchema.parse({ paragraph: "roses are red" });
+    assert.equal(legacy.acceptsUnchanged, undefined);
+    const optedIn = JazzTextLeadRequestSchema.parse({ paragraph: "roses are red", acceptsUnchanged: true });
+    assert.equal(optedIn.acceptsUnchanged, true);
+    assert.equal(JazzTextLeadRequestSchema.safeParse({ paragraph: "ok", acceptsUnchanged: "yes" }).success, false);
+
+    // An unchanged answer still carries placeholder genre/palette so older parsers accept it.
+    const unchanged = JazzTextLeadResponseSchema.parse({ genre: "prose", palette: [], suggestions: [], why: "", unchanged: true });
+    assert.equal(unchanged.unchanged, true);
+    assert.deepEqual(unchanged.suggestions, []);
+    assert.equal(JazzTextLeadResponseSchema.safeParse({ genre: "prose", palette: [], why: "", unchanged: false }).success, false);
+
+    // Older servers never send the marker.
+    const full = JazzTextLeadResponseSchema.parse({ genre: "poem", palette: [{ voice: "punctuate", strength: 0 }], why: "Poem." });
+    assert.equal(full.unchanged, undefined);
+  });
+
   it("re-exports text-lead schemas and aliases from the root", () => {
     assert.equal(TextLeadRequestSchema, JazzTextLeadRequestSchema);
     assert.equal(TextLeadResponseSchema, JazzTextLeadResponseSchema);
