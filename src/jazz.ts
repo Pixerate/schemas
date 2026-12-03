@@ -440,7 +440,14 @@ export const JazzTextLeadRequestSchema = z.object({
   /** The voices currently playing, with kept/undone counts per voice and per rule. */
   voices: z.array(JazzTextVoiceStateSchema).max(10).default([]),
   /** Optional team id to bill fuel against when the caller belongs to the team. */
-  teamId: z.string().min(1).max(128).optional()
+  teamId: z.string().min(1).max(128).optional(),
+  /**
+   * The client understands `unchanged` responses: when set, the server may skip its model call
+   * and answer `{ unchanged: true }` (keep the current genre, palette and disabled rules, show no
+   * suggestions). When absent or `false`, the server must answer with a full genre and palette,
+   * because older clients rebuild their settings from every response.
+   */
+  acceptsUnchanged: z.boolean().optional()
 });
 export type JazzTextLeadRequest = z.infer<typeof JazzTextLeadRequestSchema>;
 export type JazzTextLeadRequestInput = z.input<typeof JazzTextLeadRequestSchema>;
@@ -506,7 +513,14 @@ export const JazzTextLeadResponseSchema = z.object({
   /** One-line rationale from the bandleader, as in `PaintLeadResponse`. */
   why: z.string().max(280),
   /** Remaining fuel balance after the bandleader turn, when metered. */
-  fuelBalance: z.number().int().optional()
+  fuelBalance: z.number().int().optional(),
+  /**
+   * `true` when the bandleader has nothing to change: the client keeps its current genre, palette
+   * and disabled rules and shows no suggestions, ignoring `genre`, `palette`, `suggestions` and
+   * `why` (which are still present, as placeholders, so older parsers accept the response).
+   * Only sent when the request set `acceptsUnchanged`; absent means apply the response as usual.
+   */
+  unchanged: z.literal(true).optional()
 });
 export type JazzTextLeadResponse = z.infer<typeof JazzTextLeadResponseSchema>;
 export type JazzTextLeadResponseInput = z.input<typeof JazzTextLeadResponseSchema>;

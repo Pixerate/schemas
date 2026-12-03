@@ -2043,6 +2043,7 @@ public struct TextLeadRequest: Codable, Sendable, Equatable {
     public var flavor: JazzTextFlavor
     public var voices: [JazzTextVoiceState]
     public var teamId: String?
+    public var acceptsUnchanged: Bool?
 
     enum CodingKeys: String, CodingKey {
         case paragraph = "paragraph"
@@ -2051,6 +2052,7 @@ public struct TextLeadRequest: Codable, Sendable, Equatable {
         case flavor = "flavor"
         case voices = "voices"
         case teamId = "teamId"
+        case acceptsUnchanged = "acceptsUnchanged"
     }
 
     public init(
@@ -2059,7 +2061,8 @@ public struct TextLeadRequest: Codable, Sendable, Equatable {
         after: String? = nil,
         flavor: JazzTextFlavor = .gfm,
         voices: [JazzTextVoiceState] = [],
-        teamId: String? = nil
+        teamId: String? = nil,
+        acceptsUnchanged: Bool? = nil
     ) {
         self.paragraph = paragraph
         self.before = before
@@ -2067,6 +2070,7 @@ public struct TextLeadRequest: Codable, Sendable, Equatable {
         self.flavor = flavor
         self.voices = voices
         self.teamId = teamId
+        self.acceptsUnchanged = acceptsUnchanged
     }
 
     public init(from decoder: Decoder) throws {
@@ -2077,6 +2081,7 @@ public struct TextLeadRequest: Codable, Sendable, Equatable {
         self.flavor = try container.decodeIfPresent(JazzTextFlavor.self, forKey: .flavor) ?? .gfm
         self.voices = try container.decodeIfPresent([JazzTextVoiceState].self, forKey: .voices) ?? []
         self.teamId = try container.decodeIfPresent(String.self, forKey: .teamId)
+        self.acceptsUnchanged = try container.decodeIfPresent(Bool.self, forKey: .acceptsUnchanged)
     }
 
     public func encode(to encoder: Encoder) throws {
@@ -2087,6 +2092,7 @@ public struct TextLeadRequest: Codable, Sendable, Equatable {
         try container.encode(flavor, forKey: .flavor)
         try container.encode(voices, forKey: .voices)
         try container.encodeIfPresent(teamId, forKey: .teamId)
+        try container.encodeIfPresent(acceptsUnchanged, forKey: .acceptsUnchanged)
     }
 }
 
@@ -2096,6 +2102,7 @@ public struct TextLeadResponse: Codable, Sendable, Equatable {
     public var suggestions: [JazzTextSuggestion]
     public var why: String
     public var fuelBalance: Int?
+    public var unchanged: Bool?
 
     enum CodingKeys: String, CodingKey {
         case genre = "genre"
@@ -2103,6 +2110,7 @@ public struct TextLeadResponse: Codable, Sendable, Equatable {
         case suggestions = "suggestions"
         case why = "why"
         case fuelBalance = "fuelBalance"
+        case unchanged = "unchanged"
     }
 
     public init(
@@ -2110,13 +2118,15 @@ public struct TextLeadResponse: Codable, Sendable, Equatable {
         palette: [JazzTextVoice],
         suggestions: [JazzTextSuggestion] = [],
         why: String,
-        fuelBalance: Int? = nil
+        fuelBalance: Int? = nil,
+        unchanged: Bool? = nil
     ) {
         self.genre = genre
         self.palette = palette
         self.suggestions = suggestions
         self.why = why
         self.fuelBalance = fuelBalance
+        self.unchanged = unchanged
     }
 
     public init(from decoder: Decoder) throws {
@@ -2126,6 +2136,7 @@ public struct TextLeadResponse: Codable, Sendable, Equatable {
         self.suggestions = try container.decodeIfPresent([JazzTextSuggestion].self, forKey: .suggestions) ?? []
         self.why = try container.decode(String.self, forKey: .why)
         self.fuelBalance = try container.decodeIfPresent(Int.self, forKey: .fuelBalance)
+        self.unchanged = try container.decodeIfPresent(Bool.self, forKey: .unchanged)
     }
 
     public func encode(to encoder: Encoder) throws {
@@ -2135,5 +2146,6 @@ public struct TextLeadResponse: Codable, Sendable, Equatable {
         try container.encode(suggestions, forKey: .suggestions)
         try container.encode(why, forKey: .why)
         try container.encodeIfPresent(fuelBalance, forKey: .fuelBalance)
+        try container.encodeIfPresent(unchanged, forKey: .unchanged)
     }
 }

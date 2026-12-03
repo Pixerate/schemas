@@ -490,6 +490,19 @@ describe('JSON Schema export', () => {
         why: 'Short shopping items: easing off full stops and offering a list.',
         fuelBalance: 249
       }),
+      'jazz_text_lead_request_accepts_unchanged.json': jazz.JazzTextLeadRequestSchema.parse({
+        paragraph: 'roses are red\nviolets are blue',
+        flavor: 'gfm',
+        voices: [{ voice: 'punctuate', strength: 0, rules: {} }],
+        acceptsUnchanged: true
+      }),
+      'jazz_text_lead_response_unchanged.json': jazz.JazzTextLeadResponseSchema.parse({
+        genre: 'prose',
+        palette: [],
+        suggestions: [],
+        why: '',
+        unchanged: true
+      }),
       'jazz_text_lead_v2_request.json': jazz.JazzTextLeadV2RequestSchema.parse({
         paragraph: 'i think teh notes need a tidy up',
         before: '# Release',
