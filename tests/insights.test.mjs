@@ -7,7 +7,9 @@ import {
   FlowSpecSchema,
   FlowProgressSchema,
   OpportunitySchema,
-  OpportunityStatusUpdateSchema
+  OpportunityStatusUpdateSchema,
+  SignalSchema,
+  ClientErrorBatchSchema
 } from "../dist/insights.js";
 
 test("IngestBatchSchema accepts valid session batch without GA4 100-char limit", () => {
@@ -218,6 +220,73 @@ test("FlowSpecSchema, flow_progress on SessionSummary, and flow_id on Finding va
     flow_id: "onboarding"
   });
   assert.equal(finding.flow_id, "onboarding");
+});
+
+test("runtime_error signal fingerprint, FindingSchema fingerprints, and ClientErrorBatchSchema validate cleanly", () => {
+  const signal = SignalSchema.parse({
+    session_id: "s_err_1",
+    type: "runtime_error",
+    screen: "/explore/123",
+    count: 3,
+    fingerprint: "a1b2c3d4e5f60708",
+    detail: "TypeError: Cannot read properties of undefined"
+  });
+  assert.equal(signal.type, "runtime_error");
+  assert.equal(signal.fingerprint, "a1b2c3d4e5f60708");
+
+  const finding = FindingSchema.parse({
+    id: "f_err_1",
+    product: "pixerate",
+    title: "Canvas runtime crash on export",
+    cohort: "all_users",
+    affected_share: 0.12,
+    evidence: ["s_err_1"],
+    severity: "critical",
+    suggested_fix: "Guard null layer reference before export.",
+    fingerprints: ["a1b2c3d4e5f60708"]
+  });
+  assert.deepEqual(finding.fingerprints, ["a1b2c3d4e5f60708"]);
+
+  const batch = ClientErrorBatchSchema.parse({
+    errors: [
+      {
+        name: "TypeError",
+        message: "Cannot read properties of undefined",
+        stack: "TypeError: Cannot read properties of undefined\n    at exportCanvas (canvas.js:12:4)",
+        fingerprint: "a1b2c3d4e5f60708",
+        route: "/explore/:id",
+        source: "window",
+        version: "0.92.1",
+        userIdHash: "0123456789abcdef",
+        timestamp: "2026-11-29T23:00:00.000Z"
+      }
+    ]
+  });
+  assert.equal(batch.errors.length, 1);
+
+  assert.throws(() => {
+    ClientErrorBatchSchema.parse({
+      errors: [
+        {
+          name: "Error",
+          message: "Bad hash",
+          fingerprint: "fp1",
+          route: "/",
+          source: "rejection",
+          userIdHash: "not-a-16-hex-hash"
+        }
+      ]
+    });
+  }, /16-char hex hash/);
+
+  const tooManyErrors = Array.from({ length: 21 }, (_, idx) => ({
+    name: "Error",
+    message: `Err ${idx}`,
+    fingerprint: `fp_${idx}`,
+    route: "/",
+    source: "boundary"
+  }));
+  assert.throws(() => ClientErrorBatchSchema.parse({ errors: tooManyErrors }));
 });
 
 test("OpportunitySchema applies defaults and enforces evidence limits", () => {

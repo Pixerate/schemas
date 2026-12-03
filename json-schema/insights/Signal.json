@@ -27,6 +27,11 @@
           "type": "integer",
           "exclusiveMinimum": 0
         },
+        "fingerprint": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
         "flow": {
           "type": "string"
         },
@@ -48,6 +53,7 @@
         "loop",
         "rage_click",
         "error",
+        "runtime_error",
         "backtrack",
         "abandon_flow",
         "dead_end",
