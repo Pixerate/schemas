@@ -1,0 +1,78 @@
+{
+  "$ref": "#/definitions/JazzTextDreamRequest",
+  "definitions": {
+    "JazzTextDreamKind": {
+      "type": "string",
+      "enum": [
+        "next-beat",
+        "example",
+        "counter-argument",
+        "turn",
+        "continuation"
+      ]
+    },
+    "JazzTextDreamRequest": {
+      "type": "object",
+      "properties": {
+        "paragraph": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4000
+        },
+        "before": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "after": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "flavor": {
+          "$ref": "#/definitions/JazzTextFlavor",
+          "default": "gfm"
+        },
+        "genre": {
+          "$ref": "#/definitions/JazzTextGenre"
+        },
+        "kinds": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/JazzTextDreamKind"
+          },
+          "minItems": 1,
+          "maxItems": 5
+        },
+        "teamId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        }
+      },
+      "required": [
+        "paragraph"
+      ],
+      "additionalProperties": false
+    },
+    "JazzTextFlavor": {
+      "type": "string",
+      "enum": [
+        "commonmark",
+        "gfm",
+        "slack"
+      ]
+    },
+    "JazzTextGenre": {
+      "type": "string",
+      "enum": [
+        "prose",
+        "notes",
+        "chat",
+        "poem",
+        "list",
+        "technical",
+        "heading"
+      ]
+    }
+  },
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}

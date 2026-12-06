@@ -1776,6 +1776,31 @@
   },
   {
     "module": "jazz",
+    "name": "JazzTextDream",
+    "file": "jazz/JazzTextDream.json"
+  },
+  {
+    "module": "jazz",
+    "name": "JazzTextDreamBeat",
+    "file": "jazz/JazzTextDreamBeat.json"
+  },
+  {
+    "module": "jazz",
+    "name": "JazzTextDreamKind",
+    "file": "jazz/JazzTextDreamKind.json"
+  },
+  {
+    "module": "jazz",
+    "name": "JazzTextDreamRequest",
+    "file": "jazz/JazzTextDreamRequest.json"
+  },
+  {
+    "module": "jazz",
+    "name": "JazzTextDreamResponse",
+    "file": "jazz/JazzTextDreamResponse.json"
+  },
+  {
+    "module": "jazz",
     "name": "JazzTextEdit",
     "file": "jazz/JazzTextEdit.json"
   },

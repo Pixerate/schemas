@@ -1,0 +1,11 @@
+{
+  "paragraph": "The harbour stayed quiet until dawn.",
+  "before": "# Chapter 1",
+  "flavor": "gfm",
+  "genre": "prose",
+  "kinds": [
+    "next-beat",
+    "example"
+  ],
+  "teamId": "team-text"
+}

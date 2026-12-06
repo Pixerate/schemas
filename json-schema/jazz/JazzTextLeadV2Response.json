@@ -44,6 +44,16 @@
           "type": "string",
           "minLength": 1,
           "maxLength": 64
+        },
+        "dreamId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "dreamBeatId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
         }
       },
       "required": [

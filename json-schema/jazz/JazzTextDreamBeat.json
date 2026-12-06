@@ -1,0 +1,45 @@
+{
+  "$ref": "#/definitions/JazzTextDreamBeat",
+  "definitions": {
+    "JazzTextDreamBeat": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "kind": {
+          "$ref": "#/definitions/JazzTextDreamKind"
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400
+        },
+        "sketch": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 600
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "summary"
+      ],
+      "additionalProperties": false
+    },
+    "JazzTextDreamKind": {
+      "type": "string",
+      "enum": [
+        "next-beat",
+        "example",
+        "counter-argument",
+        "turn",
+        "continuation"
+      ]
+    }
+  },
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}

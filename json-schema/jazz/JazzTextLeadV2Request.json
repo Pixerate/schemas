@@ -1,6 +1,100 @@
 {
   "$ref": "#/definitions/JazzTextLeadV2Request",
   "definitions": {
+    "JazzTextDream": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "dreamId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "genre": {
+          "$ref": "#/definitions/JazzTextGenre"
+        },
+        "beats": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/JazzTextDreamBeat"
+          },
+          "minItems": 1,
+          "maxItems": 8
+        },
+        "model": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "wordsSince": {
+          "type": "integer",
+          "minimum": 0,
+          "default": 0
+        },
+        "taken": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "maxItems": 50,
+          "default": []
+        }
+      },
+      "required": [
+        "id",
+        "beats",
+        "createdAt"
+      ],
+      "additionalProperties": false
+    },
+    "JazzTextDreamBeat": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "kind": {
+          "$ref": "#/definitions/JazzTextDreamKind"
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400
+        },
+        "sketch": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 600
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "summary"
+      ],
+      "additionalProperties": false
+    },
+    "JazzTextDreamKind": {
+      "type": "string",
+      "enum": [
+        "next-beat",
+        "example",
+        "counter-argument",
+        "turn",
+        "continuation"
+      ]
+    },
     "JazzTextFeedbackItem": {
       "type": "object",
       "properties": {
@@ -15,6 +109,16 @@
         "tier": {
           "$ref": "#/definitions/JazzTextTier",
           "default": "server"
+        },
+        "dreamId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "dreamBeatId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
         },
         "at": {
           "type": "string",
@@ -43,6 +147,18 @@
         "commonmark",
         "gfm",
         "slack"
+      ]
+    },
+    "JazzTextGenre": {
+      "type": "string",
+      "enum": [
+        "prose",
+        "notes",
+        "chat",
+        "poem",
+        "list",
+        "technical",
+        "heading"
       ]
     },
     "JazzTextLeadV2Request": {
@@ -91,6 +207,9 @@
         "tier": {
           "$ref": "#/definitions/JazzTextTier",
           "default": "server"
+        },
+        "dream": {
+          "$ref": "#/definitions/JazzTextDream"
         },
         "teamId": {
           "type": "string",

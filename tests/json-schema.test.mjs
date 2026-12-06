@@ -444,6 +444,33 @@ describe('JSON Schema export', () => {
         changesSince: 2,
         taken: ['c1', 's-open']
       }),
+      'jazz_text_dream.json': jazz.JazzTextDreamSchema.parse({
+        id: 'text-dream-1',
+        dreamId: 'td-1',
+        genre: 'prose',
+        beats: [
+          { id: 'b1', kind: 'next-beat', summary: 'Follow with a concrete scene.' }
+        ],
+        model: 'a-language-model',
+        createdAt: '2026-12-06T12:00:00.000Z',
+        wordsSince: 14,
+        taken: ['b1']
+      }),
+      'jazz_text_dream_request.json': jazz.JazzTextDreamRequestSchema.parse({
+        paragraph: 'The harbour stayed quiet until dawn.',
+        before: '# Chapter 1',
+        genre: 'prose',
+        kinds: ['next-beat', 'example'],
+        teamId: 'team-text'
+      }),
+      'jazz_text_dream_response.json': jazz.JazzTextDreamResponseSchema.parse({
+        beats: [
+          { id: 'b1', kind: 'next-beat', summary: 'Follow with a concrete scene.' }
+        ],
+        genre: 'prose',
+        model: 'a-language-model',
+        fuelBalance: 99
+      }),
       'jazz_dream_request.json': jazz.JazzDreamRequestSchema.parse({
         image: 'data:image/png;base64,iVBORw0KGgo=',
         prompt: 'Imagine where this painting could go next.',
