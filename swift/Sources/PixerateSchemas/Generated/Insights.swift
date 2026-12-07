@@ -1,6 +1,12 @@
 // Generated from @pixerate/schemas insights contracts by scripts/gen-swift.mjs. Do not edit.
 import Foundation
 
+public enum ClientErrorSource: String, Codable, Sendable, CaseIterable {
+    case window = "window"
+    case rejection = "rejection"
+    case boundary = "boundary"
+}
+
 public enum FindingSeverity: String, Codable, Sendable, CaseIterable {
     case low = "low"
     case medium = "medium"
@@ -64,6 +70,7 @@ public enum SignalType: String, Codable, Sendable, CaseIterable {
     case loop = "loop"
     case rageClick = "rage_click"
     case error = "error"
+    case runtimeError = "runtime_error"
     case backtrack = "backtrack"
     case abandonFlow = "abandon_flow"
     case deadEnd = "dead_end"
@@ -147,6 +154,108 @@ public struct BaseIngestBatch: Codable, Sendable, Equatable {
     }
 }
 
+public struct ClientErrorBatch: Codable, Sendable, Equatable {
+    public var errors: [ClientErrorItem]
+
+    enum CodingKeys: String, CodingKey {
+        case errors = "errors"
+    }
+
+    public init(
+        errors: [ClientErrorItem]
+    ) {
+        self.errors = errors
+    }
+
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        self.errors = try container.decode([ClientErrorItem].self, forKey: .errors)
+    }
+
+    public func encode(to encoder: Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encode(errors, forKey: .errors)
+    }
+}
+
+public struct ClientErrorItem: Codable, Sendable, Equatable {
+    public var name: String
+    public var message: String
+    public var stack: String?
+    public var fingerprint: String
+    public var route: String
+    public var source: ClientErrorSource
+    public var version: String?
+    public var userAgent: String?
+    public var userIdHash: String?
+    public var timestamp: String?
+
+    enum CodingKeys: String, CodingKey {
+        case name = "name"
+        case message = "message"
+        case stack = "stack"
+        case fingerprint = "fingerprint"
+        case route = "route"
+        case source = "source"
+        case version = "version"
+        case userAgent = "userAgent"
+        case userIdHash = "userIdHash"
+        case timestamp = "timestamp"
+    }
+
+    public init(
+        name: String,
+        message: String,
+        stack: String? = nil,
+        fingerprint: String,
+        route: String,
+        source: ClientErrorSource,
+        version: String? = nil,
+        userAgent: String? = nil,
+        userIdHash: String? = nil,
+        timestamp: String? = nil
+    ) {
+        self.name = name
+        self.message = message
+        self.stack = stack
+        self.fingerprint = fingerprint
+        self.route = route
+        self.source = source
+        self.version = version
+        self.userAgent = userAgent
+        self.userIdHash = userIdHash
+        self.timestamp = timestamp
+    }
+
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        self.name = try container.decode(String.self, forKey: .name)
+        self.message = try container.decode(String.self, forKey: .message)
+        self.stack = try container.decodeIfPresent(String.self, forKey: .stack)
+        self.fingerprint = try container.decode(String.self, forKey: .fingerprint)
+        self.route = try container.decode(String.self, forKey: .route)
+        self.source = try container.decode(ClientErrorSource.self, forKey: .source)
+        self.version = try container.decodeIfPresent(String.self, forKey: .version)
+        self.userAgent = try container.decodeIfPresent(String.self, forKey: .userAgent)
+        self.userIdHash = try container.decodeIfPresent(String.self, forKey: .userIdHash)
+        self.timestamp = try container.decodeIfPresent(String.self, forKey: .timestamp)
+    }
+
+    public func encode(to encoder: Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encode(name, forKey: .name)
+        try container.encode(message, forKey: .message)
+        try container.encodeIfPresent(stack, forKey: .stack)
+        try container.encode(fingerprint, forKey: .fingerprint)
+        try container.encode(route, forKey: .route)
+        try container.encode(source, forKey: .source)
+        try container.encodeIfPresent(version, forKey: .version)
+        try container.encodeIfPresent(userAgent, forKey: .userAgent)
+        try container.encodeIfPresent(userIdHash, forKey: .userIdHash)
+        try container.encodeIfPresent(timestamp, forKey: .timestamp)
+    }
+}
+
 public struct Finding: Codable, Sendable, Equatable {
     public var id: String
     public var product: String
@@ -159,6 +268,7 @@ public struct Finding: Codable, Sendable, Equatable {
     public var suggestedFix: String
     public var status: FindingStatus
     public var flowId: String?
+    public var fingerprints: [String]?
     public var createdAt: String?
     public var updatedAt: String?
 
@@ -174,6 +284,7 @@ public struct Finding: Codable, Sendable, Equatable {
         case suggestedFix = "suggested_fix"
         case status = "status"
         case flowId = "flow_id"
+        case fingerprints = "fingerprints"
         case createdAt = "created_at"
         case updatedAt = "updated_at"
     }
@@ -190,6 +301,7 @@ public struct Finding: Codable, Sendable, Equatable {
         suggestedFix: String,
         status: FindingStatus = .`open`,
         flowId: String? = nil,
+        fingerprints: [String]? = nil,
         createdAt: String? = nil,
         updatedAt: String? = nil
     ) {
@@ -204,6 +316,7 @@ public struct Finding: Codable, Sendable, Equatable {
         self.suggestedFix = suggestedFix
         self.status = status
         self.flowId = flowId
+        self.fingerprints = fingerprints
         self.createdAt = createdAt
         self.updatedAt = updatedAt
     }
@@ -221,6 +334,7 @@ public struct Finding: Codable, Sendable, Equatable {
         self.suggestedFix = try container.decode(String.self, forKey: .suggestedFix)
         self.status = try container.decodeIfPresent(FindingStatus.self, forKey: .status) ?? .`open`
         self.flowId = try container.decodeIfPresent(String.self, forKey: .flowId)
+        self.fingerprints = try container.decodeIfPresent([String].self, forKey: .fingerprints)
         self.createdAt = try container.decodeIfPresent(String.self, forKey: .createdAt)
         self.updatedAt = try container.decodeIfPresent(String.self, forKey: .updatedAt)
     }
@@ -238,6 +352,7 @@ public struct Finding: Codable, Sendable, Equatable {
         try container.encode(suggestedFix, forKey: .suggestedFix)
         try container.encode(status, forKey: .status)
         try container.encodeIfPresent(flowId, forKey: .flowId)
+        try container.encodeIfPresent(fingerprints, forKey: .fingerprints)
         try container.encodeIfPresent(createdAt, forKey: .createdAt)
         try container.encodeIfPresent(updatedAt, forKey: .updatedAt)
     }
@@ -1216,6 +1331,7 @@ public struct Signal: Codable, Sendable, Equatable {
     public var ts: String?
     public var durationMs: Double?
     public var count: Int?
+    public var fingerprint: String?
     public var flow: String?
     public var detail: String?
 
@@ -1226,6 +1342,7 @@ public struct Signal: Codable, Sendable, Equatable {
         case ts = "ts"
         case durationMs = "duration_ms"
         case count = "count"
+        case fingerprint = "fingerprint"
         case flow = "flow"
         case detail = "detail"
     }
@@ -1237,6 +1354,7 @@ public struct Signal: Codable, Sendable, Equatable {
         ts: String? = nil,
         durationMs: Double? = nil,
         count: Int? = nil,
+        fingerprint: String? = nil,
         flow: String? = nil,
         detail: String? = nil
     ) {
@@ -1246,6 +1364,7 @@ public struct Signal: Codable, Sendable, Equatable {
         self.ts = ts
         self.durationMs = durationMs
         self.count = count
+        self.fingerprint = fingerprint
         self.flow = flow
         self.detail = detail
     }
@@ -1258,6 +1377,7 @@ public struct Signal: Codable, Sendable, Equatable {
         self.ts = try container.decodeIfPresent(String.self, forKey: .ts)
         self.durationMs = try container.decodeIfPresent(Double.self, forKey: .durationMs)
         self.count = try container.decodeIfPresent(Int.self, forKey: .count)
+        self.fingerprint = try container.decodeIfPresent(String.self, forKey: .fingerprint)
         self.flow = try container.decodeIfPresent(String.self, forKey: .flow)
         self.detail = try container.decodeIfPresent(String.self, forKey: .detail)
     }
@@ -1270,6 +1390,7 @@ public struct Signal: Codable, Sendable, Equatable {
         try container.encodeIfPresent(ts, forKey: .ts)
         try container.encodeIfPresent(durationMs, forKey: .durationMs)
         try container.encodeIfPresent(count, forKey: .count)
+        try container.encodeIfPresent(fingerprint, forKey: .fingerprint)
         try container.encodeIfPresent(flow, forKey: .flow)
         try container.encodeIfPresent(detail, forKey: .detail)
     }

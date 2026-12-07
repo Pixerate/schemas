@@ -29,6 +29,7 @@ export const SignalTypeSchema = z.enum([
   "loop",
   "rage_click",
   "error",
+  "runtime_error",
   "backtrack",
   "abandon_flow",
   "dead_end",
@@ -109,6 +110,7 @@ export const SignalSchema = z.object({
   ts: z.string().min(1).optional(),
   duration_ms: z.number().nonnegative().optional(),
   count: z.number().int().positive().optional(),
+  fingerprint: z.string().min(1).max(64).optional(),
   flow: z.string().optional(),
   detail: z.string().optional()
 });
@@ -273,10 +275,36 @@ export const FindingSchema = z.object({
   suggested_fix: z.string().min(1),
   status: FindingStatusSchema.default("open"),
   flow_id: z.string().min(1).optional(),
+  fingerprints: z.array(z.string().min(1).max(64)).optional(),
   created_at: z.string().min(1).optional(),
   updated_at: z.string().min(1).optional()
 });
 export type Finding = z.infer<typeof FindingSchema>;
+
+export const ClientErrorSourceSchema = z.enum(["window", "rejection", "boundary"]);
+export type ClientErrorSource = z.infer<typeof ClientErrorSourceSchema>;
+
+export const ClientErrorItemSchema = z.object({
+  name: z.string().min(1).max(200),
+  message: z.string().min(1).max(2000),
+  stack: z.string().max(16000).optional(),
+  fingerprint: z.string().min(1).max(64),
+  route: z.string().min(1).max(500),
+  source: ClientErrorSourceSchema,
+  version: z.string().max(128).optional(),
+  userAgent: z.string().max(500).optional(),
+  userIdHash: z
+    .string()
+    .regex(/^[0-9a-f]{16}$/i, "userIdHash must be a 16-char hex hash")
+    .optional(),
+  timestamp: z.string().optional()
+});
+export type ClientErrorItem = z.infer<typeof ClientErrorItemSchema>;
+
+export const ClientErrorBatchSchema = z.object({
+  errors: z.array(ClientErrorItemSchema).min(1).max(20)
+});
+export type ClientErrorBatch = z.infer<typeof ClientErrorBatchSchema>;
 
 // --- Opportunities ---
 // Weekly, ranked, evidence-backed problems worth fixing, synthesized per product from findings

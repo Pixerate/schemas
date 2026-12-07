@@ -52,6 +52,14 @@
           "type": "string",
           "minLength": 1
         },
+        "fingerprints": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          }
+        },
         "created_at": {
           "type": "string",
           "minLength": 1

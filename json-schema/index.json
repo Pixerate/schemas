@@ -1471,6 +1471,21 @@
   },
   {
     "module": "insights",
+    "name": "ClientErrorBatch",
+    "file": "insights/ClientErrorBatch.json"
+  },
+  {
+    "module": "insights",
+    "name": "ClientErrorItem",
+    "file": "insights/ClientErrorItem.json"
+  },
+  {
+    "module": "insights",
+    "name": "ClientErrorSource",
+    "file": "insights/ClientErrorSource.json"
+  },
+  {
+    "module": "insights",
     "name": "Finding",
     "file": "insights/Finding.json"
   },
