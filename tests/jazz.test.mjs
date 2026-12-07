@@ -30,6 +30,11 @@ import {
   JazzDreamDropReasonSchema,
   JazzDreamSchema,
   JazzUiDreamSchema,
+  JazzTextDreamKindSchema,
+  JazzTextDreamBeatSchema,
+  JazzTextDreamSchema,
+  JazzTextDreamRequestSchema,
+  JazzTextDreamResponseSchema,
   JazzTextFlavorSchema,
   JazzTextVoiceIdSchema,
   JazzTextVoiceStatsSchema,
@@ -569,9 +574,83 @@ describe("jazz text-lead v2 contracts (observations in, suggested edits out)", (
       JazzTextEditSchema,
       JazzTextLeadV2ResponseSchema,
       JazzTextFeedbackRequestSchema,
-      JazzTextFeedbackResponseSchema
+      JazzTextFeedbackResponseSchema,
+      JazzTextDreamKindSchema,
+      JazzTextDreamBeatSchema,
+      JazzTextDreamSchema,
+      JazzTextDreamRequestSchema,
+      JazzTextDreamResponseSchema
     ]) {
       assert.ok(Object.values(rootExports).includes(schema));
     }
+  });
+
+  it("parses text dream contracts and optional dream metadata on text-lead v2", () => {
+    assert.deepEqual(JazzTextDreamKindSchema.options, [
+      "next-beat",
+      "example",
+      "counter-argument",
+      "turn",
+      "continuation"
+    ]);
+    const dream = JazzTextDreamSchema.parse({
+      id: "text-dream-1",
+      dreamId: "td-1",
+      genre: "prose",
+      beats: [
+        { id: "b1", kind: "next-beat", summary: "Contrast the quiet harbour with the morning market." },
+        { id: "b2", kind: "example", summary: "Name one boat returning early.", sketch: "The trawler Iris..." }
+      ],
+      model: "a-language-model",
+      createdAt: "2026-12-06T12:00:00.000Z"
+    });
+    assert.equal(dream.wordsSince, 0);
+    assert.deepEqual(dream.taken, []);
+    assert.equal(JazzTextDreamSchema.safeParse({ ...dream, beats: [] }).success, false);
+    assert.equal(
+      JazzTextDreamBeatSchema.safeParse({ id: "", kind: "next-beat", summary: "x" }).success,
+      false
+    );
+
+    const req = JazzTextDreamRequestSchema.parse({
+      paragraph: "The harbour stayed quiet until dawn.",
+      before: "# Chapter 1",
+      genre: "prose",
+      kinds: ["next-beat", "example"]
+    });
+    assert.equal(req.flavor, "gfm");
+    const res = JazzTextDreamResponseSchema.parse({
+      beats: dream.beats,
+      genre: "prose",
+      model: "a-language-model",
+      fuelBalance: 99
+    });
+    assert.equal(res.beats.length, 2);
+
+    const leadReq = JazzTextLeadV2RequestSchema.parse({
+      paragraph: "The harbour stayed quiet until dawn.",
+      dream
+    });
+    assert.equal(leadReq.dream?.id, "text-dream-1");
+
+    const edit = JazzTextEditSchema.parse({
+      id: "edit-d1",
+      kind: "structure",
+      range: { start: 35, end: 35 },
+      replacement: " A single trawler slipped past the breakwater.",
+      confidence: 0.72,
+      why: "Follows the next-beat direction.",
+      dreamId: "text-dream-1",
+      dreamBeatId: "b1"
+    });
+    assert.equal(edit.dreamBeatId, "b1");
+
+    const fb = JazzTextFeedbackItemSchema.parse({
+      editId: "edit-d1",
+      verdict: "accepted",
+      dreamId: "text-dream-1",
+      dreamBeatId: "b1"
+    });
+    assert.equal(fb.dreamId, "text-dream-1");
   });
 });

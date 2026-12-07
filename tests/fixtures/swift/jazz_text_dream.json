@@ -1,0 +1,18 @@
+{
+  "id": "text-dream-1",
+  "dreamId": "td-1",
+  "genre": "prose",
+  "beats": [
+    {
+      "id": "b1",
+      "kind": "next-beat",
+      "summary": "Follow with a concrete scene."
+    }
+  ],
+  "model": "a-language-model",
+  "createdAt": "2026-12-06T12:00:00.000Z",
+  "wordsSince": 14,
+  "taken": [
+    "b1"
+  ]
+}

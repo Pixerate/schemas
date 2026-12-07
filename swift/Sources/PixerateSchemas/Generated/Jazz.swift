@@ -73,6 +73,14 @@ public enum JazzTargetKind: String, Codable, Sendable, CaseIterable {
     case other = "other"
 }
 
+public enum JazzTextDreamKind: String, Codable, Sendable, CaseIterable {
+    case nextBeat = "next-beat"
+    case example = "example"
+    case counterArgument = "counter-argument"
+    case turn = "turn"
+    case continuation = "continuation"
+}
+
 public enum JazzTextEditKind: String, Codable, Sendable, CaseIterable {
     case spelling = "spelling"
     case wrongWord = "wrong-word"
@@ -1208,6 +1216,216 @@ public struct JazzTarget: Codable, Sendable, Equatable {
     }
 }
 
+public struct JazzTextDream: Codable, Sendable, Equatable {
+    public var id: String
+    public var dreamId: String?
+    public var genre: JazzTextGenre?
+    public var beats: [JazzTextDreamBeat]
+    public var model: String?
+    public var createdAt: String
+    public var wordsSince: Int
+    public var taken: [String]
+
+    enum CodingKeys: String, CodingKey {
+        case id = "id"
+        case dreamId = "dreamId"
+        case genre = "genre"
+        case beats = "beats"
+        case model = "model"
+        case createdAt = "createdAt"
+        case wordsSince = "wordsSince"
+        case taken = "taken"
+    }
+
+    public init(
+        id: String,
+        dreamId: String? = nil,
+        genre: JazzTextGenre? = nil,
+        beats: [JazzTextDreamBeat],
+        model: String? = nil,
+        createdAt: String,
+        wordsSince: Int = 0,
+        taken: [String] = []
+    ) {
+        self.id = id
+        self.dreamId = dreamId
+        self.genre = genre
+        self.beats = beats
+        self.model = model
+        self.createdAt = createdAt
+        self.wordsSince = wordsSince
+        self.taken = taken
+    }
+
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        self.id = try container.decode(String.self, forKey: .id)
+        self.dreamId = try container.decodeIfPresent(String.self, forKey: .dreamId)
+        self.genre = try container.decodeIfPresent(JazzTextGenre.self, forKey: .genre)
+        self.beats = try container.decode([JazzTextDreamBeat].self, forKey: .beats)
+        self.model = try container.decodeIfPresent(String.self, forKey: .model)
+        self.createdAt = try container.decode(String.self, forKey: .createdAt)
+        self.wordsSince = try container.decodeIfPresent(Int.self, forKey: .wordsSince) ?? 0
+        self.taken = try container.decodeIfPresent([String].self, forKey: .taken) ?? []
+    }
+
+    public func encode(to encoder: Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encode(id, forKey: .id)
+        try container.encodeIfPresent(dreamId, forKey: .dreamId)
+        try container.encodeIfPresent(genre, forKey: .genre)
+        try container.encode(beats, forKey: .beats)
+        try container.encodeIfPresent(model, forKey: .model)
+        try container.encode(createdAt, forKey: .createdAt)
+        try container.encode(wordsSince, forKey: .wordsSince)
+        try container.encode(taken, forKey: .taken)
+    }
+}
+
+public struct JazzTextDreamBeat: Codable, Sendable, Equatable {
+    public var id: String
+    public var kind: JazzTextDreamKind
+    public var summary: String
+    public var sketch: String?
+
+    enum CodingKeys: String, CodingKey {
+        case id = "id"
+        case kind = "kind"
+        case summary = "summary"
+        case sketch = "sketch"
+    }
+
+    public init(
+        id: String,
+        kind: JazzTextDreamKind,
+        summary: String,
+        sketch: String? = nil
+    ) {
+        self.id = id
+        self.kind = kind
+        self.summary = summary
+        self.sketch = sketch
+    }
+
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        self.id = try container.decode(String.self, forKey: .id)
+        self.kind = try container.decode(JazzTextDreamKind.self, forKey: .kind)
+        self.summary = try container.decode(String.self, forKey: .summary)
+        self.sketch = try container.decodeIfPresent(String.self, forKey: .sketch)
+    }
+
+    public func encode(to encoder: Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encode(id, forKey: .id)
+        try container.encode(kind, forKey: .kind)
+        try container.encode(summary, forKey: .summary)
+        try container.encodeIfPresent(sketch, forKey: .sketch)
+    }
+}
+
+public struct JazzTextDreamRequest: Codable, Sendable, Equatable {
+    public var paragraph: String
+    public var before: String?
+    public var after: String?
+    public var flavor: JazzTextFlavor
+    public var genre: JazzTextGenre?
+    public var kinds: [JazzTextDreamKind]?
+    public var teamId: String?
+
+    enum CodingKeys: String, CodingKey {
+        case paragraph = "paragraph"
+        case before = "before"
+        case after = "after"
+        case flavor = "flavor"
+        case genre = "genre"
+        case kinds = "kinds"
+        case teamId = "teamId"
+    }
+
+    public init(
+        paragraph: String,
+        before: String? = nil,
+        after: String? = nil,
+        flavor: JazzTextFlavor = .gfm,
+        genre: JazzTextGenre? = nil,
+        kinds: [JazzTextDreamKind]? = nil,
+        teamId: String? = nil
+    ) {
+        self.paragraph = paragraph
+        self.before = before
+        self.after = after
+        self.flavor = flavor
+        self.genre = genre
+        self.kinds = kinds
+        self.teamId = teamId
+    }
+
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        self.paragraph = try container.decode(String.self, forKey: .paragraph)
+        self.before = try container.decodeIfPresent(String.self, forKey: .before)
+        self.after = try container.decodeIfPresent(String.self, forKey: .after)
+        self.flavor = try container.decodeIfPresent(JazzTextFlavor.self, forKey: .flavor) ?? .gfm
+        self.genre = try container.decodeIfPresent(JazzTextGenre.self, forKey: .genre)
+        self.kinds = try container.decodeIfPresent([JazzTextDreamKind].self, forKey: .kinds)
+        self.teamId = try container.decodeIfPresent(String.self, forKey: .teamId)
+    }
+
+    public func encode(to encoder: Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encode(paragraph, forKey: .paragraph)
+        try container.encodeIfPresent(before, forKey: .before)
+        try container.encodeIfPresent(after, forKey: .after)
+        try container.encode(flavor, forKey: .flavor)
+        try container.encodeIfPresent(genre, forKey: .genre)
+        try container.encodeIfPresent(kinds, forKey: .kinds)
+        try container.encodeIfPresent(teamId, forKey: .teamId)
+    }
+}
+
+public struct JazzTextDreamResponse: Codable, Sendable, Equatable {
+    public var beats: [JazzTextDreamBeat]
+    public var genre: JazzTextGenre?
+    public var model: String?
+    public var fuelBalance: Int?
+
+    enum CodingKeys: String, CodingKey {
+        case beats = "beats"
+        case genre = "genre"
+        case model = "model"
+        case fuelBalance = "fuelBalance"
+    }
+
+    public init(
+        beats: [JazzTextDreamBeat],
+        genre: JazzTextGenre? = nil,
+        model: String? = nil,
+        fuelBalance: Int? = nil
+    ) {
+        self.beats = beats
+        self.genre = genre
+        self.model = model
+        self.fuelBalance = fuelBalance
+    }
+
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        self.beats = try container.decode([JazzTextDreamBeat].self, forKey: .beats)
+        self.genre = try container.decodeIfPresent(JazzTextGenre.self, forKey: .genre)
+        self.model = try container.decodeIfPresent(String.self, forKey: .model)
+        self.fuelBalance = try container.decodeIfPresent(Int.self, forKey: .fuelBalance)
+    }
+
+    public func encode(to encoder: Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encode(beats, forKey: .beats)
+        try container.encodeIfPresent(genre, forKey: .genre)
+        try container.encodeIfPresent(model, forKey: .model)
+        try container.encodeIfPresent(fuelBalance, forKey: .fuelBalance)
+    }
+}
+
 public enum JazzTextEditMode: String, Codable, Sendable, CaseIterable {
     case suggest = "suggest"
     case assist = "assist"
@@ -1223,6 +1441,8 @@ public struct JazzTextEdit: Codable, Sendable, Equatable {
     public var why: String
     public var mode: JazzTextEditMode
     public var rule: String?
+    public var dreamId: String?
+    public var dreamBeatId: String?
 
     enum CodingKeys: String, CodingKey {
         case id = "id"
@@ -1234,6 +1454,8 @@ public struct JazzTextEdit: Codable, Sendable, Equatable {
         case why = "why"
         case mode = "mode"
         case rule = "rule"
+        case dreamId = "dreamId"
+        case dreamBeatId = "dreamBeatId"
     }
 
     public init(
@@ -1245,7 +1467,9 @@ public struct JazzTextEdit: Codable, Sendable, Equatable {
         confidence: Double,
         why: String,
         mode: JazzTextEditMode = .suggest,
-        rule: String? = nil
+        rule: String? = nil,
+        dreamId: String? = nil,
+        dreamBeatId: String? = nil
     ) {
         self.id = id
         self.kind = kind
@@ -1256,6 +1480,8 @@ public struct JazzTextEdit: Codable, Sendable, Equatable {
         self.why = why
         self.mode = mode
         self.rule = rule
+        self.dreamId = dreamId
+        self.dreamBeatId = dreamBeatId
     }
 
     public init(from decoder: Decoder) throws {
@@ -1269,6 +1495,8 @@ public struct JazzTextEdit: Codable, Sendable, Equatable {
         self.why = try container.decode(String.self, forKey: .why)
         self.mode = try container.decodeIfPresent(JazzTextEditMode.self, forKey: .mode) ?? .suggest
         self.rule = try container.decodeIfPresent(String.self, forKey: .rule)
+        self.dreamId = try container.decodeIfPresent(String.self, forKey: .dreamId)
+        self.dreamBeatId = try container.decodeIfPresent(String.self, forKey: .dreamBeatId)
     }
 
     public func encode(to encoder: Encoder) throws {
@@ -1282,6 +1510,8 @@ public struct JazzTextEdit: Codable, Sendable, Equatable {
         try container.encode(why, forKey: .why)
         try container.encode(mode, forKey: .mode)
         try container.encodeIfPresent(rule, forKey: .rule)
+        try container.encodeIfPresent(dreamId, forKey: .dreamId)
+        try container.encodeIfPresent(dreamBeatId, forKey: .dreamBeatId)
     }
 }
 
@@ -1289,12 +1519,16 @@ public struct JazzTextFeedbackItem: Codable, Sendable, Equatable {
     public var editId: String
     public var verdict: JazzTextFeedbackVerdict
     public var tier: JazzTextTier
+    public var dreamId: String?
+    public var dreamBeatId: String?
     public var at: String?
 
     enum CodingKeys: String, CodingKey {
         case editId = "editId"
         case verdict = "verdict"
         case tier = "tier"
+        case dreamId = "dreamId"
+        case dreamBeatId = "dreamBeatId"
         case at = "at"
     }
 
@@ -1302,11 +1536,15 @@ public struct JazzTextFeedbackItem: Codable, Sendable, Equatable {
         editId: String,
         verdict: JazzTextFeedbackVerdict,
         tier: JazzTextTier = .server,
+        dreamId: String? = nil,
+        dreamBeatId: String? = nil,
         at: String? = nil
     ) {
         self.editId = editId
         self.verdict = verdict
         self.tier = tier
+        self.dreamId = dreamId
+        self.dreamBeatId = dreamBeatId
         self.at = at
     }
 
@@ -1315,6 +1553,8 @@ public struct JazzTextFeedbackItem: Codable, Sendable, Equatable {
         self.editId = try container.decode(String.self, forKey: .editId)
         self.verdict = try container.decode(JazzTextFeedbackVerdict.self, forKey: .verdict)
         self.tier = try container.decodeIfPresent(JazzTextTier.self, forKey: .tier) ?? .server
+        self.dreamId = try container.decodeIfPresent(String.self, forKey: .dreamId)
+        self.dreamBeatId = try container.decodeIfPresent(String.self, forKey: .dreamBeatId)
         self.at = try container.decodeIfPresent(String.self, forKey: .at)
     }
 
@@ -1323,6 +1563,8 @@ public struct JazzTextFeedbackItem: Codable, Sendable, Equatable {
         try container.encode(editId, forKey: .editId)
         try container.encode(verdict, forKey: .verdict)
         try container.encode(tier, forKey: .tier)
+        try container.encodeIfPresent(dreamId, forKey: .dreamId)
+        try container.encodeIfPresent(dreamBeatId, forKey: .dreamBeatId)
         try container.encodeIfPresent(at, forKey: .at)
     }
 }
@@ -1394,6 +1636,7 @@ public struct JazzTextLeadV2Request: Codable, Sendable, Equatable {
     public var rules: [String: JazzTextRuleStats]
     public var feedback: [JazzTextFeedbackItem]
     public var tier: JazzTextTier
+    public var dream: JazzTextDream?
     public var teamId: String?
 
     enum CodingKeys: String, CodingKey {
@@ -1405,6 +1648,7 @@ public struct JazzTextLeadV2Request: Codable, Sendable, Equatable {
         case rules = "rules"
         case feedback = "feedback"
         case tier = "tier"
+        case dream = "dream"
         case teamId = "teamId"
     }
 
@@ -1417,6 +1661,7 @@ public struct JazzTextLeadV2Request: Codable, Sendable, Equatable {
         rules: [String: JazzTextRuleStats] = [:],
         feedback: [JazzTextFeedbackItem] = [],
         tier: JazzTextTier = .server,
+        dream: JazzTextDream? = nil,
         teamId: String? = nil
     ) {
         self.paragraph = paragraph
@@ -1427,6 +1672,7 @@ public struct JazzTextLeadV2Request: Codable, Sendable, Equatable {
         self.rules = rules
         self.feedback = feedback
         self.tier = tier
+        self.dream = dream
         self.teamId = teamId
     }
 
@@ -1440,6 +1686,7 @@ public struct JazzTextLeadV2Request: Codable, Sendable, Equatable {
         self.rules = try container.decodeIfPresent([String: JazzTextRuleStats].self, forKey: .rules) ?? [:]
         self.feedback = try container.decodeIfPresent([JazzTextFeedbackItem].self, forKey: .feedback) ?? []
         self.tier = try container.decodeIfPresent(JazzTextTier.self, forKey: .tier) ?? .server
+        self.dream = try container.decodeIfPresent(JazzTextDream.self, forKey: .dream)
         self.teamId = try container.decodeIfPresent(String.self, forKey: .teamId)
     }
 
@@ -1453,6 +1700,7 @@ public struct JazzTextLeadV2Request: Codable, Sendable, Equatable {
         try container.encode(rules, forKey: .rules)
         try container.encode(feedback, forKey: .feedback)
         try container.encode(tier, forKey: .tier)
+        try container.encodeIfPresent(dream, forKey: .dream)
         try container.encodeIfPresent(teamId, forKey: .teamId)
     }
 }

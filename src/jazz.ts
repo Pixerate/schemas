@@ -619,6 +619,86 @@ export type JazzTextObservationInput = z.input<typeof JazzTextObservationSchema>
 export const JazzTextFeedbackVerdictSchema = z.enum(["accepted", "edited", "dismissed", "ignored", "undone"]);
 export type JazzTextFeedbackVerdict = z.infer<typeof JazzTextFeedbackVerdictSchema>;
 
+// --- Dream (text) ---
+// A text dream imagines possible directions for a piece of writing (next beats, examples,
+// counter-arguments, turns, or candidate continuations), made by a language model at a pause
+// (`POST /api/agent/text-dream`). It is reference material, never applied directly: any edit
+// drawn from it goes through the normal text proposal path (`JazzTextEdit`). See Pixerate/jazz#69.
+//
+// Privacy rule: a text dream request sends the writer's draft to a language model, so hosts keep
+// dreaming off until the writer turns it on. In `createTextLead`, an active dream is carried ephemerally on
+// the request (`JazzTextLeadV2Request.dream`) and is never persisted in `JazzTextLeadState`.
+
+/** The kind of direction a text dream beat suggests. */
+export const JazzTextDreamKindSchema = z.enum(["next-beat", "example", "counter-argument", "turn", "continuation"]);
+export type JazzTextDreamKind = z.infer<typeof JazzTextDreamKindSchema>;
+
+/** One imagined direction inside a text dream, with a stable id for `taken` tracking. */
+export const JazzTextDreamBeatSchema = z.object({
+  /** Stable beat id within the dream. */
+  id: z.string().min(1).max(64),
+  kind: JazzTextDreamKindSchema,
+  /** Concise description of the beat or angle. */
+  summary: z.string().min(1).max(400),
+  /** Optional short phrasing seed or outline sketch; never applied directly. */
+  sketch: z.string().min(1).max(600).optional()
+});
+export type JazzTextDreamBeat = z.infer<typeof JazzTextDreamBeatSchema>;
+export type JazzTextDreamBeatInput = z.input<typeof JazzTextDreamBeatSchema>;
+
+/** A text dream as jazz keeps it across pauses, until it is used up, stale, undone or dismissed. */
+export const JazzTextDreamSchema = z.object({
+  id: z.string().min(1).max(64),
+  /** Optional host-assigned dream id when different from `id`. */
+  dreamId: z.string().min(1).max(64).optional(),
+  /** The genre the dream was dreamt for, for learning per `(genre, kind)`. */
+  genre: JazzTextGenreSchema.optional(),
+  /** Imagined directions (1..8 beats), never applied directly to the document. */
+  beats: z.array(JazzTextDreamBeatSchema).min(1).max(8),
+  /** The language model that made it. */
+  model: z.string().min(1).max(128).optional(),
+  createdAt: IsoDateTimeSchema,
+  /** Words changed since the pause it was dreamt from. */
+  wordsSince: z.number().int().min(0).default(0),
+  /** Beat ids taken from it, oldest first. */
+  taken: z.array(z.string().min(1).max(64)).max(50).default([])
+});
+export type JazzTextDream = z.infer<typeof JazzTextDreamSchema>;
+export type JazzTextDreamInput = z.input<typeof JazzTextDreamSchema>;
+
+/** Request body for `POST /api/agent/text-dream`: what the language model dreams on. */
+export const JazzTextDreamRequestSchema = z.object({
+  /** The paragraph being written, as raw Markdown, with code, math and tables replaced by placeholders. */
+  paragraph: z.string().min(1).max(JAZZ_TEXT_LEAD_MAX_PARAGRAPH_CHARS),
+  /** Surrounding context before `paragraph` (e.g. previous heading and paragraph), with the same exclusions. */
+  before: z.string().max(JAZZ_TEXT_LEAD_MAX_CONTEXT_CHARS).optional(),
+  /** Surrounding context after `paragraph`, with the same exclusions. */
+  after: z.string().max(JAZZ_TEXT_LEAD_MAX_CONTEXT_CHARS).optional(),
+  flavor: JazzTextFlavorSchema.default("gfm"),
+  /** Genre of the draft, when known. */
+  genre: JazzTextGenreSchema.optional(),
+  /** Dream beat kinds allowed for this request (narrowed by learning). */
+  kinds: z.array(JazzTextDreamKindSchema).min(1).max(5).optional(),
+  /** Optional team id to bill fuel against when the caller belongs to the team. */
+  teamId: z.string().min(1).max(128).optional()
+});
+export type JazzTextDreamRequest = z.infer<typeof JazzTextDreamRequestSchema>;
+export type JazzTextDreamRequestInput = z.input<typeof JazzTextDreamRequestSchema>;
+
+/** Response from `POST /api/agent/text-dream`. */
+export const JazzTextDreamResponseSchema = z.object({
+  /** Imagined directions (1..8 beats), never applied directly. */
+  beats: z.array(JazzTextDreamBeatSchema).min(1).max(8),
+  /** Genre detected or confirmed for the dream. */
+  genre: JazzTextGenreSchema.optional(),
+  /** The language model that made it. */
+  model: z.string().min(1).max(128).optional(),
+  /** Remaining fuel balance after dreaming, when metered. */
+  fuelBalance: z.number().int().optional()
+});
+export type JazzTextDreamResponse = z.infer<typeof JazzTextDreamResponseSchema>;
+export type JazzTextDreamResponseInput = z.input<typeof JazzTextDreamResponseSchema>;
+
 /** The writer's answer to one suggested edit, by its id. Carries no text. */
 export const JazzTextFeedbackItemSchema = z.object({
   /** `JazzTextEdit.id`. */
@@ -626,6 +706,10 @@ export const JazzTextFeedbackItemSchema = z.object({
   verdict: JazzTextFeedbackVerdictSchema,
   /** The tier that made the edit. */
   tier: JazzTextTierSchema.default("server"),
+  /** Optional dream id when the answered edit came from a text dream. */
+  dreamId: z.string().min(1).max(64).optional(),
+  /** Optional beat id (`JazzTextDreamBeat.id`) when the answered edit came from a text dream. */
+  dreamBeatId: z.string().min(1).max(64).optional(),
   at: IsoDateTimeSchema.optional()
 });
 export type JazzTextFeedbackItem = z.infer<typeof JazzTextFeedbackItemSchema>;
@@ -653,6 +737,8 @@ export const JazzTextLeadV2RequestSchema = z.object({
   feedback: z.array(JazzTextFeedbackItemSchema).max(100).default([]),
   /** Who is asked to answer, for telemetry and so the tiers' answers can be compared. */
   tier: JazzTextTierSchema.default("server"),
+  /** Optional active text dream held ephemerally on the client for this turn; never persisted in server state. */
+  dream: JazzTextDreamSchema.optional(),
   /** Optional team id to bill fuel against when the caller belongs to the team. */
   teamId: z.string().min(1).max(128).optional()
 });
@@ -695,7 +781,11 @@ export const JazzTextEditSchema = z
      */
     mode: z.enum(["suggest", "assist"]).default("suggest"),
     /** The house-style or local rule behind it, so kept/undone counts can be kept per rule. */
-    rule: z.string().min(1).max(64).optional()
+    rule: z.string().min(1).max(64).optional(),
+    /** Optional dream id when this edit was inspired by an active text dream. */
+    dreamId: z.string().min(1).max(64).optional(),
+    /** Optional beat id (`JazzTextDreamBeat.id`) within `dreamId` that this edit took from. */
+    dreamBeatId: z.string().min(1).max(64).optional()
   })
   .superRefine((edit, ctx) => {
     if (edit.range.end < edit.range.start) {

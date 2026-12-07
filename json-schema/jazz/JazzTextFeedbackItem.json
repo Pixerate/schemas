@@ -16,6 +16,16 @@
           "$ref": "#/definitions/JazzTextTier",
           "default": "server"
         },
+        "dreamId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "dreamBeatId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
         "at": {
           "type": "string",
           "format": "date-time"

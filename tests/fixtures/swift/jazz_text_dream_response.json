@@ -1,0 +1,12 @@
+{
+  "beats": [
+    {
+      "id": "b1",
+      "kind": "next-beat",
+      "summary": "Follow with a concrete scene."
+    }
+  ],
+  "genre": "prose",
+  "model": "a-language-model",
+  "fuelBalance": 99
+}
