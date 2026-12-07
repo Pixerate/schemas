@@ -8,6 +8,7 @@
         "loop",
         "rage_click",
         "error",
+        "runtime_error",
         "backtrack",
         "abandon_flow",
         "dead_end",

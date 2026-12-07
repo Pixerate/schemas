@@ -1,0 +1,69 @@
+{
+  "$ref": "#/definitions/ClientErrorItem",
+  "definitions": {
+    "ClientErrorItem": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        },
+        "stack": {
+          "type": "string",
+          "maxLength": 16000
+        },
+        "fingerprint": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "route": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "source": {
+          "$ref": "#/definitions/ClientErrorSource"
+        },
+        "version": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "userAgent": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "userIdHash": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{16}$"
+        },
+        "timestamp": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "message",
+        "fingerprint",
+        "route",
+        "source"
+      ],
+      "additionalProperties": false
+    },
+    "ClientErrorSource": {
+      "type": "string",
+      "enum": [
+        "window",
+        "rejection",
+        "boundary"
+      ]
+    }
+  },
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}
