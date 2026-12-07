@@ -1,0 +1,14 @@
+{
+  "paragraph": "roses are red\nviolets are blue",
+  "flavor": "gfm",
+  "voices": [
+    {
+      "voice": "punctuate",
+      "strength": 0,
+      "kept": 0,
+      "undone": 0,
+      "rules": {}
+    }
+  ],
+  "acceptsUnchanged": true
+}

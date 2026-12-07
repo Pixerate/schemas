@@ -1,5 +1,23 @@
 # @pixerate/schemas
 
+## 2.14.0
+
+### Minor Changes
+
+- 953d2cf: Text lead v1: add `acceptsUnchanged` to `JazzTextLeadRequestSchema` and `unchanged` to `JazzTextLeadResponseSchema` (and the generated Swift `TextLeadRequest` / `TextLeadResponse`). A client that sends `acceptsUnchanged: true` understands a response with `unchanged: true`, which means "keep your current genre, palette and disabled rules, no suggestions"; the response still carries placeholder `genre` / `palette` / `why` so older parsers accept it. Servers may skip their model call and answer `unchanged` only when the request set the flag; older clients, which rebuild their settings from every response, keep getting a full answer.
+
+## 2.13.0
+
+### Minor Changes
+
+- 80c25ff: Paradigms' chrome and engine kits (Pixerate/surreal-ui#38): `UiChromePart` (a baseline type the host draws around an engine, its `role`, the state field it `binds` and option `labels`) as `chrome` on `UiDescriptor` and `UIComponentType`, and on `UiDescriptor` the strings-only `kits` an `html-page` engine inlines and what it `needs` from the host (`UiEngineNeed`: `script`, `webgl`, `motion`).
+
+## 2.12.0
+
+### Minor Changes
+
+- 83630ca: Encodings for data visuals and paradigms (Pixerate/surreal-ui#38): `UiEncodingSchema` says how to read one part of a visual: a `channel` (bar length, needle angle, colour), the data `field` it shows and its `meaning`, or `decoration: true` for a part that shows no data, so readers know not to read it as data. `UiDescriptor.encodings` lets a provider list them for an item, and `UIComponentType.encodings` carries them on the type. A data channel must name its field and decoration must not; the Zod schema checks this, and the exported JSON Schema (and Swift) cannot express it. JSON Schemas and Swift regenerated.
+
 ## 2.11.0
 
 ### Minor Changes

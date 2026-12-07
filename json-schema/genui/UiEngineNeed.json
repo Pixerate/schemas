@@ -1,0 +1,15 @@
+{
+  "$ref": "#/definitions/UiEngineNeed",
+  "definitions": {
+    "UiEngineNeed": {
+      "type": "string",
+      "enum": [
+        "script",
+        "webgl",
+        "motion"
+      ],
+      "description": "script: runs JavaScript; webgl: a WebGL context; motion: animates (reduced motion shows it still or falls back)"
+    }
+  },
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}

@@ -20,6 +20,8 @@ import {
   UiComponentContractSchema,
   UiDescriptorSchema,
   UiFallbackSchema,
+  UiEncodingSchema,
+  UiChromePartSchema,
   UiTablePropsSchema,
   UIGenerationOptionsSchema,
   PageMessageSchema,
@@ -172,6 +174,66 @@ describe("component contracts and descriptors (#78)", () => {
     assert.throws(() => UiTablePropsSchema.parse({ columns: [], rows: [] }), "a table needs a column");
     assert.throws(() => UiTablePropsSchema.parse({ columns: ["A"], rows: [[{ x: 1 }]] }), "cells are text, numbers or null");
     assert.throws(() => UiFallbackSchema.parse({ implements: "", props: {} }));
+  });
+
+  it("says what each channel of a data visual shows, and which parts are decoration", () => {
+    const encodings = [
+      { channel: "Needle angle", field: "value", meaning: "How far the reading is along the scale, from 0 to max." },
+      { channel: "Band colour", field: "max", meaning: "Low, middle and high thirds of the scale." },
+      { channel: "Glow", meaning: "Style only; it does not change with the data.", decoration: true }
+    ];
+    const d = UiDescriptorSchema.parse({ implements: "gauge", group: "data-visual", fallback: "progress", encodings });
+    assert.deepEqual(d.encodings, encodings);
+    const type = UIComponentTypeSchema.parse({
+      id: "gauge",
+      name: "Gauge",
+      description: "A reading on a dial.",
+      tags: [],
+      group: "data-visual",
+      encodings,
+      createdAt: "2026-12-01T00:00:00.000Z",
+      updatedAt: "2026-12-01T00:00:00.000Z"
+    });
+    assert.equal(type.encodings?.[2]?.decoration, true);
+    assert.throws(() => UiEncodingSchema.parse({ channel: "Bar length", meaning: "Its value." }), "data channels name their field");
+    assert.throws(
+      () => UiEncodingSchema.parse({ channel: "Glow", field: "value", meaning: "Style.", decoration: true }),
+      "decoration names no field"
+    );
+    assert.throws(() => UiEncodingSchema.parse({ channel: "", field: "value", meaning: "Its value." }));
+    assert.throws(() => UiEncodingSchema.parse({ channel: "Bar length", field: "value", meaning: "" }));
+  });
+
+  it("names a paradigm's chrome, the kits its page inlines and what it needs from the host", () => {
+    const chrome = [{ implements: "toggle-group", role: "View", binds: "view", labels: { front: "Front", angled: "Angled", top: "Top" } }];
+    const d = UiDescriptorSchema.parse({
+      implements: "chart-3d",
+      group: "paradigm",
+      platforms: ["html-page"],
+      fallback: "table",
+      chrome,
+      kits: ["three-kit"],
+      needs: ["script", "webgl"]
+    });
+    assert.deepEqual(d.chrome, chrome);
+    assert.deepEqual(d.kits, ["three-kit"]);
+    assert.deepEqual(d.needs, ["script", "webgl"]);
+    const type = UIComponentTypeSchema.parse({
+      id: "chart-3d",
+      name: "3-D chart",
+      description: "A chart drawn in 3-D.",
+      tags: [],
+      group: "paradigm",
+      chrome,
+      createdAt: "2026-12-01T00:00:00.000Z",
+      updatedAt: "2026-12-01T00:00:00.000Z"
+    });
+    assert.equal(type.chrome?.[0]?.implements, "toggle-group");
+    assert.ok(UiChromePartSchema.parse({ implements: "button", role: "Reset view" }));
+    assert.throws(() => UiChromePartSchema.parse({ implements: "ToggleGroup", role: "View" }), "a type id, kebab-case");
+    assert.throws(() => UiChromePartSchema.parse({ implements: "button", role: "" }));
+    assert.throws(() => UiDescriptorSchema.parse({ implements: "x", kits: ["Three Kit"] }));
+    assert.throws(() => UiDescriptorSchema.parse({ implements: "x", needs: ["gpu"] }));
   });
 
   it("validates an editor chart type as a data visual with an engine package", () => {

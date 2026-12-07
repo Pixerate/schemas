@@ -132,6 +132,10 @@
         },
         "fuelBalance": {
           "type": "integer"
+        },
+        "unchanged": {
+          "type": "boolean",
+          "const": true
         }
       },
       "required": [

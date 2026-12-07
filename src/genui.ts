@@ -276,6 +276,70 @@ export const UiTablePropsSchema = z.object({
 export type UiTableProps = z.infer<typeof UiTablePropsSchema>;
 
 /**
+ * How to read one part of a data visual or paradigm: a visual channel (a mark's length, position,
+ * colour, angle, size …) and the data it shows, or, with `decoration`, a part that shows no data
+ * at all (a glow, a texture, a flourish), so readers know not to read it as data. A type's
+ * `encodings` list them in the order a reader would look.
+ */
+export const UiEncodingSchema = z
+  .object({
+    channel: z
+      .string()
+      .min(1)
+      .describe("The visual channel as a reader sees it, e.g. 'Bar length', 'Needle angle', 'Line colour', 'Glow'"),
+    field: z
+      .string()
+      .min(1)
+      .optional()
+      .describe("The data it shows, as a path into the props or data, e.g. 'series[].values[]', 'value'; absent for decoration"),
+    meaning: z
+      .string()
+      .min(1)
+      .describe("What it means, in a sentence, e.g. 'Each bar's length is its value, measured from zero.'"),
+    decoration: z
+      .boolean()
+      .optional()
+      .describe("True when it shows no data (style or motion only); absent or false when it does")
+  })
+  .refine((e) => (e.decoration === true ? e.field === undefined : e.field !== undefined), {
+    message: "An encoding names the field it shows, unless it is decoration, which shows none",
+    path: ["field"]
+  });
+export type UiEncoding = z.infer<typeof UiEncodingSchema>;
+
+/**
+ * One part of a paradigm's chrome: a baseline component the host draws around the engine, outside
+ * its sandbox and in the page's aesthetic, e.g. a toggle group that picks a 3-D chart's camera
+ * view. The engine draws the data; its chrome is ordinary UI, so it looks like the rest of the page
+ * and works with the keyboard and assistive tech the host already supports. `binds` names the
+ * contract state field it shows and sets; a choice's options are that field's `enum` values, named
+ * by `labels`.
+ */
+export const UiChromePartSchema = z.object({
+  implements: z
+    .string()
+    .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/)
+    .describe("The baseline component type it is, e.g. 'toggle-group', 'button', 'select'"),
+  role: z.string().min(1).describe("What it is for, as a reader sees it, e.g. 'View'; also its accessible name"),
+  binds: z
+    .string()
+    .min(1)
+    .optional()
+    .describe("The contract state field it shows and sets (its event reports changes), e.g. 'view'"),
+  labels: z
+    .record(z.string(), z.string().min(1))
+    .optional()
+    .describe("For a choice: each of the bound field's enum values → the label shown for it")
+});
+export type UiChromePart = z.infer<typeof UiChromePartSchema>;
+
+/** What an engine needs from the host to run; where it lacks one, the host shows the fallback. */
+export const UiEngineNeedSchema = z
+  .enum(["script", "webgl", "motion"])
+  .describe("script: runs JavaScript; webgl: a WebGL context; motion: animates (reduced motion shows it still or falls back)");
+export type UiEngineNeed = z.infer<typeof UiEngineNeedSchema>;
+
+/**
  * What a provider (Flair, editor, …) attaches to an item it offers as a UI component. A registry
  * stores it as it is, so a sync copies rather than translates. An item without one isn't UI.
  */
@@ -291,6 +355,22 @@ export const UiDescriptorSchema = z.object({
     .min(1)
     .optional()
     .describe("For a data visual or paradigm: the baseline type its runtime's fallback(data) renders as (UiFallbackSchema)"),
+  encodings: z
+    .array(UiEncodingSchema)
+    .optional()
+    .describe("For a data visual or paradigm: what each visual channel shows, and which parts are decoration"),
+  chrome: z
+    .array(UiChromePartSchema)
+    .optional()
+    .describe("For a paradigm: the baseline components the host draws around the engine (its internal dependencies)"),
+  kits: z
+    .array(z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/))
+    .optional()
+    .describe("For an html-page engine: the strings-only kits its page inlines, e.g. 'page-kit', 'three-kit'; a host serves them beside it"),
+  needs: z
+    .array(UiEngineNeedSchema)
+    .optional()
+    .describe("What the engine needs from the host; where any is missing, the host shows the fallback"),
   contentHash: z.string().optional().describe("Changes whenever the item's output changes, so a sync can tell")
 });
 export type UiDescriptor = z.infer<typeof UiDescriptorSchema>;
@@ -338,6 +418,14 @@ export const UIComponentTypeSchema = z.object({
   group: UiComponentGroupSchema.optional().describe("Absent means 'baseline'"),
   contract: UiComponentContractSchema.optional(),
   fallback: z.string().optional().describe("A type id to use where this one can't run (no WebGL, reduced motion)"),
+  encodings: z
+    .array(UiEncodingSchema)
+    .optional()
+    .describe("For a data visual or paradigm: what each visual channel shows, and which parts are decoration"),
+  chrome: z
+    .array(UiChromePartSchema)
+    .optional()
+    .describe("For a paradigm: the baseline components drawn around the engine (its internal dependencies)"),
   createdAt: z.string().describe("ISO timestamp"),
   updatedAt: z.string().describe("ISO timestamp")
 });
