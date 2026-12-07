@@ -1,5 +1,11 @@
 # @pixerate/schemas
 
+## 2.15.0
+
+### Minor Changes
+
+- d7bd6f1: Add `runtime_error` signal type, `fingerprint` / `fingerprints` fields, and `ClientErrorSourceSchema` / `ClientErrorItemSchema` / `ClientErrorBatchSchema` contracts to `@pixerate/schemas/insights`.
+
 ## 2.14.0
 
 ### Minor Changes
