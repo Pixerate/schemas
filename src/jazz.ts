@@ -625,8 +625,8 @@ export type JazzTextFeedbackVerdict = z.infer<typeof JazzTextFeedbackVerdictSche
 // (`POST /api/agent/text-dream`). It is reference material, never applied directly: any edit
 // drawn from it goes through the normal text proposal path (`JazzTextEdit`). See Pixerate/jazz#69.
 //
-// Privacy rule: a text dream request sends the writer's draft to a language model, so dreaming is
-// off by default (`enabled: false`). In `createTextLead`, an active dream is carried ephemerally on
+// Privacy rule: a text dream request sends the writer's draft to a language model, so hosts keep
+// dreaming off until the writer turns it on. In `createTextLead`, an active dream is carried ephemerally on
 // the request (`JazzTextLeadV2Request.dream`) and is never persisted in `JazzTextLeadState`.
 
 /** The kind of direction a text dream beat suggests. */
@@ -648,7 +648,7 @@ export type JazzTextDreamBeatInput = z.input<typeof JazzTextDreamBeatSchema>;
 
 /** A text dream as jazz keeps it across pauses, until it is used up, stale, undone or dismissed. */
 export const JazzTextDreamSchema = z.object({
-  id: z.string().min(1),
+  id: z.string().min(1).max(64),
   /** Optional host-assigned dream id when different from `id`. */
   dreamId: z.string().min(1).max(64).optional(),
   /** The genre the dream was dreamt for, for learning per `(genre, kind)`. */
