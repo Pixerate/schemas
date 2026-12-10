@@ -1,6 +1,25 @@
 {
   "$ref": "#/definitions/CreateIdeas",
   "definitions": {
+    "AspectRatio": {
+      "type": "string",
+      "enum": [
+        "1:1",
+        "2:3",
+        "3:2",
+        "3:4",
+        "4:3",
+        "4:5",
+        "5:4",
+        "9:16",
+        "16:9",
+        "21:9",
+        "1:4",
+        "4:1",
+        "1:8",
+        "8:1"
+      ]
+    },
     "CreateIdeas": {
       "type": "object",
       "properties": {
@@ -24,6 +43,9 @@
         },
         "method": {
           "type": "string"
+        },
+        "aspectRatio": {
+          "$ref": "#/definitions/AspectRatio"
         }
       },
       "additionalProperties": false

@@ -1,13 +1,36 @@
 import { z } from 'zod';
+import {
+  AspectRatioSchema,
+  ImageBrandKitDirectiveSchema,
+  ImageColorDirectiveSchema,
+  ImageFontDirectiveSchema,
+} from './common.js';
+
+/** Nano Banana 3 takes at most 14 reference images per request. */
+export const MAX_IMAGE_REFERENCE_URLS = 14;
+
+/** Image URLs handed to the model as references, capped at its reference budget. */
+const ImageReferenceUrlsSchema = z.array(z.string().min(1)).max(MAX_IMAGE_REFERENCE_URLS);
+
+const ImageJobStyleFields = {
+  aspectRatio: AspectRatioSchema.optional(),
+  colors: z.array(ImageColorDirectiveSchema).optional(),
+  fonts: z.array(ImageFontDirectiveSchema).optional(),
+  brandKit: ImageBrandKitDirectiveSchema.optional(),
+  brandKitAssetUrls: ImageReferenceUrlsSchema.optional(),
+};
 
 export const CombineImagePromptsSchema = z.object({
   fusionId: z.string().or(z.number()),
   fidelity: z.string().optional(),
+  sourceImageUrls: ImageReferenceUrlsSchema.optional(),
+  ...ImageJobStyleFields,
 });
 export type CombineImagePromptsParams = z.infer<typeof CombineImagePromptsSchema>;
 
 export const ApplyEditsSchema = z.object({
   editId: z.string().or(z.number()),
+  ...ImageJobStyleFields,
 });
 export type ApplyEditsParams = z.infer<typeof ApplyEditsSchema>;
 
@@ -24,6 +47,7 @@ export type GenerateElementParams = z.infer<typeof GenerateElementSchema>;
 
 export const PromptToImageSchema = z.object({
   prompt: z.string(),
+  ...ImageJobStyleFields,
 });
 export type PromptToImageParams = z.infer<typeof PromptToImageSchema>;
 
@@ -32,6 +56,7 @@ export const BasicImageSchema = z.object({
   variantPrompt: z.string().optional(),
   category: z.string().optional(),
   fidelity: z.string().optional(),
+  ...ImageJobStyleFields,
 });
 export type BasicImageParams = z.infer<typeof BasicImageSchema>;
 
@@ -45,6 +70,7 @@ export const BasicVariantSchema = z.object({
   seed: z.number().nullable().optional(),
   editableProperties: z.record(z.string(), z.any()).nullable().optional(),
   generationsToIncorporate: z.array(z.any()).nullable().optional(),
+  ...ImageJobStyleFields,
 });
 export type BasicVariantParams = z.infer<typeof BasicVariantSchema>;
 
@@ -52,6 +78,7 @@ export const BasicIterationSchema = z.object({
   sourceGenerationId: z.number().nullable().optional(),
   changes: z.record(z.string(), z.any()).nullable().optional(),
   category: z.string().optional(),
+  ...ImageJobStyleFields,
 });
 export type BasicIterationParams = z.infer<typeof BasicIterationSchema>;
 
@@ -84,6 +111,7 @@ export const CreateIdeasSchema = z.object({
   sourcenodeId: z.string().or(z.number()).optional(),
   fidelity: z.string().optional(),
   method: z.string().optional(),
+  aspectRatio: AspectRatioSchema.optional(),
 });
 export type CreateIdeasParams = z.infer<typeof CreateIdeasSchema>;
 
