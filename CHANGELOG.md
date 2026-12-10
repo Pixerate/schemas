@@ -1,5 +1,11 @@
 # @pixerate/schemas
 
+## 2.18.0
+
+### Minor Changes
+
+- 79ec671: Add optional `aspectRatio`, `colors`, `fonts`, `brandKit`, and `brandKitAssetUrls` fields to image job schemas (`PromptToImageSchema`, `BasicImageSchema`, `BasicVariantSchema`, `BasicIterationSchema`, `ApplyEditsSchema`, `CombineImagePromptsSchema`, `CreateIdeasSchema`) plus `sourceImageUrls` on `CombineImagePromptsSchema`.
+
 ## 2.17.0
 
 ### Minor Changes
