@@ -128,4 +128,6 @@ test('Job schemas accept NB3 aspect ratios, style directives, and fusion sourceI
   assert.equal(decompose.params.generationId, 42);
   assert.equal(DecomposeLayersSchema.safeParse({ targetLayerCount: 1 }).success, false);
   assert.equal(DecomposeLayersSchema.safeParse({ targetLayerCount: 9 }).success, false);
+  assert.equal(DecomposeLayersSchema.safeParse({}).success, false);
+  assert.equal(DecomposeLayersSchema.safeParse({ imagePath: 'edits/a.png' }).success, true);
 });

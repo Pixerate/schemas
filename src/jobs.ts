@@ -95,12 +95,17 @@ export const CreateLayersSchema = z.object({
 });
 export type CreateLayersParams = z.infer<typeof CreateLayersSchema>;
 
-export const DecomposeLayersSchema = z.object({
-  generationId: z.number().optional(),
-  imagePath: z.string().min(1).optional(),
-  prompt: z.string().max(500).optional(),
-  targetLayerCount: z.number().int().min(2).max(8).optional(),
-});
+export const DecomposeLayersSchema = z
+  .object({
+    generationId: z.number().optional(),
+    imagePath: z.string().min(1).optional(),
+    prompt: z.string().max(500).optional(),
+    targetLayerCount: z.number().int().min(2).max(8).optional(),
+  })
+  // A job with neither has no image to split.
+  .refine((params) => params.generationId !== undefined || params.imagePath !== undefined, {
+    message: 'decompose_layers needs a generationId or an imagePath',
+  });
 export type DecomposeLayersParams = z.infer<typeof DecomposeLayersSchema>;
 
 export const ImageToGenerationSchema = z.object({
