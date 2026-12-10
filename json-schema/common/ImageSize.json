@@ -1,0 +1,16 @@
+{
+  "$ref": "#/definitions/ImageSize",
+  "definitions": {
+    "ImageSize": {
+      "type": "string",
+      "enum": [
+        "512",
+        "1K",
+        "2K",
+        "4K",
+        "8K"
+      ]
+    }
+  },
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}

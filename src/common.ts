@@ -17,9 +17,49 @@ export const AspectRatioSchema = z.enum([
   "5:4",
   "9:16",
   "16:9",
-  "21:9"
+  "21:9",
+  "1:4",
+  "4:1",
+  "1:8",
+  "8:1"
 ]);
 export type AspectRatio = z.infer<typeof AspectRatioSchema>;
+
+// --- Image Generation & Perception Contracts ---
+export const ImageSizeSchema = z.enum(["512", "1K", "2K", "4K", "8K"]);
+export type ImageSize = z.infer<typeof ImageSizeSchema>;
+
+export const ImageBackgroundModeSchema = z.enum(["auto", "transparent", "opaque"]);
+export type ImageBackgroundMode = z.infer<typeof ImageBackgroundModeSchema>;
+
+export const ImageThinkingLevelSchema = z.enum(["minimal", "medium", "high"]);
+export type ImageThinkingLevel = z.infer<typeof ImageThinkingLevelSchema>;
+
+export const DepthColormapSchema = z.enum(["grayscale", "inferno", "magma", "plasma", "viridis"]);
+export type DepthColormap = z.infer<typeof DepthColormapSchema>;
+
+export const ImageColorDirectiveSchema = z.object({
+  hex: z.string().regex(/^#[0-9a-fA-F]{6}$/),
+  role: z.string().optional(),
+  name: z.string().optional()
+});
+export type ImageColorDirective = z.infer<typeof ImageColorDirectiveSchema>;
+
+export const ImageFontDirectiveSchema = z.object({
+  family: z.string().min(1),
+  weight: z.union([z.string(), z.number()]).optional(),
+  style: z.enum(["normal", "italic"]).optional(),
+  role: z.string().optional()
+});
+export type ImageFontDirective = z.infer<typeof ImageFontDirectiveSchema>;
+
+export const ImageBrandKitDirectiveSchema = z.object({
+  name: z.string().optional(),
+  colors: z.array(ImageColorDirectiveSchema).optional(),
+  fonts: z.array(ImageFontDirectiveSchema).optional(),
+  rules: z.array(z.string()).optional()
+});
+export type ImageBrandKitDirective = z.infer<typeof ImageBrandKitDirectiveSchema>;
 
 // --- Service Client ---
 export const ServiceClientSchema = z.enum([

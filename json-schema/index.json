@@ -321,6 +321,41 @@
   },
   {
     "module": "common",
+    "name": "DepthColormap",
+    "file": "common/DepthColormap.json"
+  },
+  {
+    "module": "common",
+    "name": "ImageBackgroundMode",
+    "file": "common/ImageBackgroundMode.json"
+  },
+  {
+    "module": "common",
+    "name": "ImageBrandKitDirective",
+    "file": "common/ImageBrandKitDirective.json"
+  },
+  {
+    "module": "common",
+    "name": "ImageColorDirective",
+    "file": "common/ImageColorDirective.json"
+  },
+  {
+    "module": "common",
+    "name": "ImageFontDirective",
+    "file": "common/ImageFontDirective.json"
+  },
+  {
+    "module": "common",
+    "name": "ImageSize",
+    "file": "common/ImageSize.json"
+  },
+  {
+    "module": "common",
+    "name": "ImageThinkingLevel",
+    "file": "common/ImageThinkingLevel.json"
+  },
+  {
+    "module": "common",
     "name": "ServiceClient",
     "file": "common/ServiceClient.json"
   },
