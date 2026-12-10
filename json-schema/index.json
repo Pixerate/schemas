@@ -2066,6 +2066,11 @@
   },
   {
     "module": "jobs",
+    "name": "DecomposeLayers",
+    "file": "jobs/DecomposeLayers.json"
+  },
+  {
+    "module": "jobs",
     "name": "EmptyParams",
     "file": "jobs/EmptyParams.json"
   },
