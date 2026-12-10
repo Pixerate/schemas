@@ -6,18 +6,24 @@ import {
   ImageFontDirectiveSchema,
 } from './common.js';
 
+/** Nano Banana 3 takes at most 14 reference images per request. */
+export const MAX_IMAGE_REFERENCE_URLS = 14;
+
+/** Image URLs handed to the model as references, capped at its reference budget. */
+const ImageReferenceUrlsSchema = z.array(z.string().min(1)).max(MAX_IMAGE_REFERENCE_URLS);
+
 const ImageJobStyleFields = {
   aspectRatio: AspectRatioSchema.optional(),
   colors: z.array(ImageColorDirectiveSchema).optional(),
   fonts: z.array(ImageFontDirectiveSchema).optional(),
   brandKit: ImageBrandKitDirectiveSchema.optional(),
-  brandKitAssetUrls: z.array(z.string()).optional(),
+  brandKitAssetUrls: ImageReferenceUrlsSchema.optional(),
 };
 
 export const CombineImagePromptsSchema = z.object({
   fusionId: z.string().or(z.number()),
   fidelity: z.string().optional(),
-  sourceImageUrls: z.array(z.string()).optional(),
+  sourceImageUrls: ImageReferenceUrlsSchema.optional(),
   ...ImageJobStyleFields,
 });
 export type CombineImagePromptsParams = z.infer<typeof CombineImagePromptsSchema>;

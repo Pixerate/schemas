@@ -125,8 +125,10 @@
         "brandKitAssetUrls": {
           "type": "array",
           "items": {
-            "type": "string"
-          }
+            "type": "string",
+            "minLength": 1
+          },
+          "maxItems": 14
         }
       },
       "required": [
@@ -170,8 +172,10 @@
         "brandKitAssetUrls": {
           "type": "array",
           "items": {
-            "type": "string"
-          }
+            "type": "string",
+            "minLength": 1
+          },
+          "maxItems": 14
         }
       },
       "required": [
@@ -223,8 +227,10 @@
         "brandKitAssetUrls": {
           "type": "array",
           "items": {
-            "type": "string"
-          }
+            "type": "string",
+            "minLength": 1
+          },
+          "maxItems": 14
         }
       },
       "additionalProperties": false
@@ -304,8 +310,10 @@
         "brandKitAssetUrls": {
           "type": "array",
           "items": {
-            "type": "string"
-          }
+            "type": "string",
+            "minLength": 1
+          },
+          "maxItems": 14
         }
       },
       "required": [
@@ -328,8 +336,10 @@
         "sourceImageUrls": {
           "type": "array",
           "items": {
-            "type": "string"
-          }
+            "type": "string",
+            "minLength": 1
+          },
+          "maxItems": 14
         },
         "aspectRatio": {
           "$ref": "#/definitions/AspectRatio"
@@ -352,8 +362,10 @@
         "brandKitAssetUrls": {
           "type": "array",
           "items": {
-            "type": "string"
-          }
+            "type": "string",
+            "minLength": 1
+          },
+          "maxItems": 14
         }
       },
       "required": [
@@ -516,8 +528,10 @@
         "brandKitAssetUrls": {
           "type": "array",
           "items": {
-            "type": "string"
-          }
+            "type": "string",
+            "minLength": 1
+          },
+          "maxItems": 14
         }
       },
       "required": [

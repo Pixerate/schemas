@@ -87,4 +87,8 @@ test('Job schemas accept NB3 aspect ratios, style directives, and fusion sourceI
   });
   assert.equal(fusionJob.aspectRatio, '1:8');
   assert.equal(fusionJob.sourceImageUrls?.length, 2);
+
+  const tooMany = Array.from({ length: 15 }, (_, i) => `https://example.com/${i}.png`);
+  assert.equal(CombineImagePromptsSchema.safeParse({ fusionId: 1, sourceImageUrls: tooMany }).success, false);
+  assert.equal(PromptToImageSchema.safeParse({ prompt: 't', brandKitAssetUrls: tooMany }).success, false);
 });
