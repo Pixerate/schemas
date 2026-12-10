@@ -1,0 +1,16 @@
+{
+  "$ref": "#/definitions/DepthColormap",
+  "definitions": {
+    "DepthColormap": {
+      "type": "string",
+      "enum": [
+        "grayscale",
+        "inferno",
+        "magma",
+        "plasma",
+        "viridis"
+      ]
+    }
+  },
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}

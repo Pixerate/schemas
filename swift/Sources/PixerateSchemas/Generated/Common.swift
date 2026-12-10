@@ -12,6 +12,38 @@ public enum AspectRatio: String, Codable, Sendable, CaseIterable {
     case r9_16 = "9:16"
     case r16_9 = "16:9"
     case r21_9 = "21:9"
+    case r1_4 = "1:4"
+    case r4_1 = "4:1"
+    case r1_8 = "1:8"
+    case r8_1 = "8:1"
+}
+
+public enum DepthColormap: String, Codable, Sendable, CaseIterable {
+    case grayscale = "grayscale"
+    case inferno = "inferno"
+    case magma = "magma"
+    case plasma = "plasma"
+    case viridis = "viridis"
+}
+
+public enum ImageBackgroundMode: String, Codable, Sendable, CaseIterable {
+    case auto = "auto"
+    case transparent = "transparent"
+    case opaque = "opaque"
+}
+
+public enum ImageSize: String, Codable, Sendable, CaseIterable {
+    case r512 = "512"
+    case r1K = "1K"
+    case r2K = "2K"
+    case r4K = "4K"
+    case r8K = "8K"
+}
+
+public enum ImageThinkingLevel: String, Codable, Sendable, CaseIterable {
+    case minimal = "minimal"
+    case medium = "medium"
+    case high = "high"
 }
 
 public enum ServiceClient: String, Codable, Sendable, CaseIterable {
@@ -41,6 +73,131 @@ public enum VideoResolution: String, Codable, Sendable, CaseIterable {
     case r720P = "720P"
     case r1080P = "1080P"
     case r4K = "4K"
+}
+
+public struct ImageBrandKitDirective: Codable, Sendable, Equatable {
+    public var name: String?
+    public var colors: [ImageColorDirective]?
+    public var fonts: [ImageFontDirective]?
+    public var rules: [String]?
+
+    enum CodingKeys: String, CodingKey {
+        case name = "name"
+        case colors = "colors"
+        case fonts = "fonts"
+        case rules = "rules"
+    }
+
+    public init(
+        name: String? = nil,
+        colors: [ImageColorDirective]? = nil,
+        fonts: [ImageFontDirective]? = nil,
+        rules: [String]? = nil
+    ) {
+        self.name = name
+        self.colors = colors
+        self.fonts = fonts
+        self.rules = rules
+    }
+
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        self.name = try container.decodeIfPresent(String.self, forKey: .name)
+        self.colors = try container.decodeIfPresent([ImageColorDirective].self, forKey: .colors)
+        self.fonts = try container.decodeIfPresent([ImageFontDirective].self, forKey: .fonts)
+        self.rules = try container.decodeIfPresent([String].self, forKey: .rules)
+    }
+
+    public func encode(to encoder: Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encodeIfPresent(name, forKey: .name)
+        try container.encodeIfPresent(colors, forKey: .colors)
+        try container.encodeIfPresent(fonts, forKey: .fonts)
+        try container.encodeIfPresent(rules, forKey: .rules)
+    }
+}
+
+public struct ImageColorDirective: Codable, Sendable, Equatable {
+    public var hex: String
+    public var role: String?
+    public var name: String?
+
+    enum CodingKeys: String, CodingKey {
+        case hex = "hex"
+        case role = "role"
+        case name = "name"
+    }
+
+    public init(
+        hex: String,
+        role: String? = nil,
+        name: String? = nil
+    ) {
+        self.hex = hex
+        self.role = role
+        self.name = name
+    }
+
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        self.hex = try container.decode(String.self, forKey: .hex)
+        self.role = try container.decodeIfPresent(String.self, forKey: .role)
+        self.name = try container.decodeIfPresent(String.self, forKey: .name)
+    }
+
+    public func encode(to encoder: Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encode(hex, forKey: .hex)
+        try container.encodeIfPresent(role, forKey: .role)
+        try container.encodeIfPresent(name, forKey: .name)
+    }
+}
+
+public enum ImageFontDirectiveStyle: String, Codable, Sendable, CaseIterable {
+    case normal = "normal"
+    case italic = "italic"
+}
+
+public struct ImageFontDirective: Codable, Sendable, Equatable {
+    public var family: String
+    public var weight: JSONValue?
+    public var style: ImageFontDirectiveStyle?
+    public var role: String?
+
+    enum CodingKeys: String, CodingKey {
+        case family = "family"
+        case weight = "weight"
+        case style = "style"
+        case role = "role"
+    }
+
+    public init(
+        family: String,
+        weight: JSONValue? = nil,
+        style: ImageFontDirectiveStyle? = nil,
+        role: String? = nil
+    ) {
+        self.family = family
+        self.weight = weight
+        self.style = style
+        self.role = role
+    }
+
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        self.family = try container.decode(String.self, forKey: .family)
+        self.weight = try container.decodeIfPresent(JSONValue.self, forKey: .weight)
+        self.style = try container.decodeIfPresent(ImageFontDirectiveStyle.self, forKey: .style)
+        self.role = try container.decodeIfPresent(String.self, forKey: .role)
+    }
+
+    public func encode(to encoder: Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encode(family, forKey: .family)
+        try container.encodeIfPresent(weight, forKey: .weight)
+        try container.encodeIfPresent(style, forKey: .style)
+        try container.encodeIfPresent(role, forKey: .role)
+    }
 }
 
 public struct VideoAttachmentData: Codable, Sendable, Equatable {

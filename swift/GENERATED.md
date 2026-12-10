@@ -13,6 +13,7 @@ None.
 
 The generator could not map these to a specific Swift type.
 
+- `common` `ImageFontDirective.weight`: unsupported schema (type)
 - `skills` `SkillManifest.metadata{}`: unsupported schema (type)
 - `insights` `MilestonePayload.props{}`: union of string | number | boolean
 - `genui` `ComponentDependency`: union of InternalComponentDependency | ExternalPackageDependency
