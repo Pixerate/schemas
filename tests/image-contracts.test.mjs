@@ -11,6 +11,11 @@ import {
   ImageBrandKitDirectiveSchema
 } from '../dist/common.js';
 import * as root from '../dist/index.js';
+import {
+  PromptToImageSchema,
+  CombineImagePromptsSchema,
+  QueueJobSchema
+} from '../dist/jobs.js';
 
 test('AspectRatioSchema includes panoramic ratios alongside existing ratios', () => {
   for (const ratio of ['1:1', '4:5', '16:9', '21:9', '1:4', '4:1', '1:8', '8:1']) {
@@ -58,4 +63,28 @@ test('Brand kit, hex color, and font directives validate strictly', () => {
   assert.equal(brand.name, 'Green House');
   assert.equal(brand.colors?.length, 1);
   assert.equal(brand.fonts?.length, 1);
+});
+
+test('Job schemas accept NB3 aspect ratios, style directives, and fusion sourceImageUrls', () => {
+  const promptJob = QueueJobSchema.parse({
+    process: 'prompt_to_image',
+    params: {
+      prompt: 'Editorial coffee bag mockup',
+      aspectRatio: '4:1',
+      colors: [{ hex: '#1A4D2E', role: 'primary' }],
+      fonts: [{ family: 'Fraunces', role: 'headline' }],
+      brandKit: { name: 'Roastery', rules: ['Keep margins clear'] },
+      brandKitAssetUrls: ['https://example.com/logo.png']
+    }
+  });
+  assert.equal(promptJob.params.aspectRatio, '4:1');
+  assert.equal(PromptToImageSchema.safeParse({ prompt: 'test', aspectRatio: '99:1' }).success, false);
+
+  const fusionJob = CombineImagePromptsSchema.parse({
+    fusionId: 42,
+    aspectRatio: '1:8',
+    sourceImageUrls: ['https://example.com/a.png', 'https://example.com/b.png']
+  });
+  assert.equal(fusionJob.aspectRatio, '1:8');
+  assert.equal(fusionJob.sourceImageUrls?.length, 2);
 });

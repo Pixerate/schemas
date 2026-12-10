@@ -1,11 +1,129 @@
 {
   "$ref": "#/definitions/PromptToImage",
   "definitions": {
+    "AspectRatio": {
+      "type": "string",
+      "enum": [
+        "1:1",
+        "2:3",
+        "3:2",
+        "3:4",
+        "4:3",
+        "4:5",
+        "5:4",
+        "9:16",
+        "16:9",
+        "21:9",
+        "1:4",
+        "4:1",
+        "1:8",
+        "8:1"
+      ]
+    },
+    "ImageBrandKitDirective": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "colors": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/ImageColorDirective"
+          }
+        },
+        "fonts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/ImageFontDirective"
+          }
+        },
+        "rules": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "ImageColorDirective": {
+      "type": "object",
+      "properties": {
+        "hex": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "role": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "hex"
+      ],
+      "additionalProperties": false
+    },
+    "ImageFontDirective": {
+      "type": "object",
+      "properties": {
+        "family": {
+          "type": "string",
+          "minLength": 1
+        },
+        "weight": {
+          "type": [
+            "string",
+            "number"
+          ]
+        },
+        "style": {
+          "type": "string",
+          "enum": [
+            "normal",
+            "italic"
+          ]
+        },
+        "role": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "family"
+      ],
+      "additionalProperties": false
+    },
     "PromptToImage": {
       "type": "object",
       "properties": {
         "prompt": {
           "type": "string"
+        },
+        "aspectRatio": {
+          "$ref": "#/definitions/AspectRatio"
+        },
+        "colors": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/ImageColorDirective"
+          }
+        },
+        "fonts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/ImageFontDirective"
+          }
+        },
+        "brandKit": {
+          "$ref": "#/definitions/ImageBrandKitDirective"
+        },
+        "brandKitAssetUrls": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
         }
       },
       "required": [
