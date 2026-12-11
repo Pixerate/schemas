@@ -46,6 +46,12 @@
         "sizeBytes": {
           "type": "integer"
         },
+        "pixelFormat": {
+          "type": "string"
+        },
+        "videoProfile": {
+          "type": "string"
+        },
         "streams": {
           "type": "array",
           "items": {

@@ -484,9 +484,77 @@ export const MediaProbeResultSchema = z.object({
   sampleRate: z.number().int().optional(),
   audioSampleRate: z.number().int().optional(),
   sizeBytes: z.number().int().optional(),
+  /** The video stream's pixel format, as ffprobe names it (`yuv420p`). */
+  pixelFormat: z.string().optional(),
+  /** The video stream's codec profile, as ffprobe names it (`High`, `Main`). */
+  videoProfile: z.string().optional(),
   streams: z.array(z.record(z.string(), z.unknown())).optional()
 });
 export type MediaProbeResult = z.infer<typeof MediaProbeResultSchema>;
+
+// --- Video Delivery Specs ---
+/**
+ * A video timecode, `HH:MM:SS:FF` (FF counts frames within the second), as App Store Connect
+ * writes a preview's poster frame (`previewFrameTimeCode`).
+ */
+export const VideoTimecodeSchema = z.string().regex(/^\d{2}:[0-5]\d:[0-5]\d:\d{2}$/, "Write a timecode as HH:MM:SS:FF.");
+export type VideoTimecode = z.infer<typeof VideoTimecodeSchema>;
+
+/**
+ * The audio a destination wants: `stereo-aac`, a stereo AAC track (a silent one when the video
+ * has no sound, as App Store previews need); `aac`, AAC if there is sound at all; `none`, no
+ * audio track.
+ */
+export const VideoDeliveryAudioSchema = z.enum(["stereo-aac", "aac", "none"]);
+export type VideoDeliveryAudio = z.infer<typeof VideoDeliveryAudioSchema>;
+
+/**
+ * What a destination (an app store's preview, a social network's video) takes, as data: the
+ * size a video is encoded to and the rules a finished file is checked against.
+ * `@pixerate/media-core` encodes to it (`transcodeToSpec`) and checks files against it
+ * (`checkAgainstSpec`); presets for each destination live with the code that publishes there.
+ */
+export const VideoDeliverySpecSchema = z.object({
+  /** A stable id, such as `mac-app-store-preview`. */
+  id: z.string().min(1),
+  /** What it is, for people ("Mac App Store app preview"). */
+  label: z.string().optional(),
+  /** The page that publishes these rules. */
+  source: z.string().url().optional(),
+  /** When the rules were last checked against `source` (`YYYY-MM-DD`). */
+  checkedOn: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+  /** The exact size, in pixels, a video is encoded to. */
+  width: z.number().int().positive(),
+  height: z.number().int().positive(),
+  /** How long a video may run, in seconds. */
+  durationSeconds: z.object({ min: z.number().min(0), max: z.number().positive() }),
+  /** The highest frame rate; faster input is brought down to it. */
+  maxFps: z.number().positive(),
+  videoCodec: z.enum(["h264", "hevc"]),
+  /** The codec profile, if the destination names one. */
+  profile: z.enum(["baseline", "main", "high"]).optional(),
+  /** The pixel format, if the destination names one. */
+  pixelFormat: z.enum(["yuv420p"]).optional(),
+  audio: VideoDeliveryAudioSchema,
+  /** The largest file, in bytes. */
+  maxBytes: z.number().int().positive().optional(),
+  /** The highest overall bit rate, in megabits a second. */
+  maxBitrateMbps: z.number().positive().optional(),
+  /** Whether the destination shows a still (a poster frame) chosen by timecode, which should be set rather than left to its default. */
+  posterFrame: z.boolean().optional()
+});
+export type VideoDeliverySpec = z.infer<typeof VideoDeliverySpecSchema>;
+
+/** A file checked against a {@link VideoDeliverySpec}: every way it misses the spec, as sentences. */
+export const VideoSpecCheckSchema = z.object({
+  specId: z.string(),
+  ok: z.boolean(),
+  problems: z.array(z.string()),
+  probe: MediaProbeResultSchema,
+  /** The poster frame it was checked with, if any. */
+  posterTimecode: VideoTimecodeSchema.optional()
+});
+export type VideoSpecCheck = z.infer<typeof VideoSpecCheckSchema>;
 
 // --- Vector Tracing & Perceptual Hashing ---
 export const VectorTraceOptionsSchema = z.object({

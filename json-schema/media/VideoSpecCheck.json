@@ -1,0 +1,101 @@
+{
+  "$ref": "#/definitions/VideoSpecCheck",
+  "definitions": {
+    "MediaProbeResult": {
+      "type": "object",
+      "properties": {
+        "format": {
+          "type": "string"
+        },
+        "durationSeconds": {
+          "type": "number"
+        },
+        "width": {
+          "type": "integer"
+        },
+        "height": {
+          "type": "integer"
+        },
+        "fps": {
+          "type": "number"
+        },
+        "framerate": {
+          "type": "number"
+        },
+        "bitrate": {
+          "type": "number"
+        },
+        "aspectRatio": {
+          "type": "string"
+        },
+        "videoCodec": {
+          "type": "string"
+        },
+        "audioCodec": {
+          "type": "string"
+        },
+        "audioChannels": {
+          "type": "integer"
+        },
+        "sampleRate": {
+          "type": "integer"
+        },
+        "audioSampleRate": {
+          "type": "integer"
+        },
+        "sizeBytes": {
+          "type": "integer"
+        },
+        "pixelFormat": {
+          "type": "string"
+        },
+        "videoProfile": {
+          "type": "string"
+        },
+        "streams": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": {}
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "VideoSpecCheck": {
+      "type": "object",
+      "properties": {
+        "specId": {
+          "type": "string"
+        },
+        "ok": {
+          "type": "boolean"
+        },
+        "problems": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "probe": {
+          "$ref": "#/definitions/MediaProbeResult"
+        },
+        "posterTimecode": {
+          "$ref": "#/definitions/VideoTimecode"
+        }
+      },
+      "required": [
+        "specId",
+        "ok",
+        "problems",
+        "probe"
+      ],
+      "additionalProperties": false
+    },
+    "VideoTimecode": {
+      "type": "string",
+      "pattern": "^\\d{2}:[0-5]\\d:[0-5]\\d:\\d{2}$"
+    }
+  },
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}
