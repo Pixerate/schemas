@@ -2316,6 +2316,16 @@
   },
   {
     "module": "media",
+    "name": "VideoDeliveryAudio",
+    "file": "media/VideoDeliveryAudio.json"
+  },
+  {
+    "module": "media",
+    "name": "VideoDeliverySpec",
+    "file": "media/VideoDeliverySpec.json"
+  },
+  {
+    "module": "media",
     "name": "VideoGraphicOverlay",
     "file": "media/VideoGraphicOverlay.json"
   },
@@ -2351,6 +2361,11 @@
   },
   {
     "module": "media",
+    "name": "VideoSpecCheck",
+    "file": "media/VideoSpecCheck.json"
+  },
+  {
+    "module": "media",
     "name": "VideoTextComposite",
     "file": "media/VideoTextComposite.json"
   },
@@ -2358,6 +2373,11 @@
     "module": "media",
     "name": "VideoTextOverlay",
     "file": "media/VideoTextOverlay.json"
+  },
+  {
+    "module": "media",
+    "name": "VideoTimecode",
+    "file": "media/VideoTimecode.json"
   },
   {
     "module": "media",

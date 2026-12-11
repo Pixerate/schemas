@@ -1,0 +1,109 @@
+{
+  "$ref": "#/definitions/VideoDeliverySpec",
+  "definitions": {
+    "VideoDeliveryAudio": {
+      "type": "string",
+      "enum": [
+        "stereo-aac",
+        "aac",
+        "none"
+      ]
+    },
+    "VideoDeliverySpec": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "label": {
+          "type": "string"
+        },
+        "source": {
+          "type": "string",
+          "format": "uri"
+        },
+        "checkedOn": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "width": {
+          "type": "integer",
+          "exclusiveMinimum": 0
+        },
+        "height": {
+          "type": "integer",
+          "exclusiveMinimum": 0
+        },
+        "durationSeconds": {
+          "type": "object",
+          "properties": {
+            "min": {
+              "type": "number",
+              "minimum": 0
+            },
+            "max": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            }
+          },
+          "required": [
+            "min",
+            "max"
+          ],
+          "additionalProperties": false
+        },
+        "maxFps": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "videoCodec": {
+          "type": "string",
+          "enum": [
+            "h264",
+            "hevc"
+          ]
+        },
+        "profile": {
+          "type": "string",
+          "enum": [
+            "baseline",
+            "main",
+            "high"
+          ]
+        },
+        "pixelFormat": {
+          "type": "string",
+          "enum": [
+            "yuv420p"
+          ]
+        },
+        "audio": {
+          "$ref": "#/definitions/VideoDeliveryAudio"
+        },
+        "maxBytes": {
+          "type": "integer",
+          "exclusiveMinimum": 0
+        },
+        "maxBitrateMbps": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "posterFrame": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "id",
+        "width",
+        "height",
+        "durationSeconds",
+        "maxFps",
+        "videoCodec",
+        "audio"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}
