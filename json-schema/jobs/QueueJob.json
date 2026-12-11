@@ -129,6 +129,10 @@
             "minLength": 1
           },
           "maxItems": 14
+        },
+        "sourceVideoUrl": {
+          "type": "string",
+          "minLength": 1
         }
       },
       "required": [
@@ -176,6 +180,10 @@
             "minLength": 1
           },
           "maxItems": 14
+        },
+        "sourceVideoUrl": {
+          "type": "string",
+          "minLength": 1
         }
       },
       "required": [
@@ -231,6 +239,10 @@
             "minLength": 1
           },
           "maxItems": 14
+        },
+        "sourceVideoUrl": {
+          "type": "string",
+          "minLength": 1
         }
       },
       "additionalProperties": false
@@ -314,6 +326,10 @@
             "minLength": 1
           },
           "maxItems": 14
+        },
+        "sourceVideoUrl": {
+          "type": "string",
+          "minLength": 1
         }
       },
       "required": [
@@ -366,6 +382,10 @@
             "minLength": 1
           },
           "maxItems": 14
+        },
+        "sourceVideoUrl": {
+          "type": "string",
+          "minLength": 1
         }
       },
       "required": [
@@ -381,6 +401,10 @@
         },
         "imageUrl": {
           "type": "string"
+        },
+        "videoUrl": {
+          "type": "string",
+          "minLength": 1
         },
         "maxIdeas": {
           "type": "number"
@@ -399,6 +423,33 @@
         },
         "aspectRatio": {
           "$ref": "#/definitions/AspectRatio"
+        },
+        "colors": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/ImageColorDirective"
+          }
+        },
+        "fonts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/ImageFontDirective"
+          }
+        },
+        "brandKit": {
+          "$ref": "#/definitions/ImageBrandKitDirective"
+        },
+        "brandKitAssetUrls": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "maxItems": 14
+        },
+        "sourceVideoUrl": {
+          "type": "string",
+          "minLength": 1
         }
       },
       "additionalProperties": false
@@ -431,6 +482,28 @@
       "required": [
         "variantId"
       ],
+      "additionalProperties": false
+    },
+    "DecomposeLayers": {
+      "type": "object",
+      "properties": {
+        "generationId": {
+          "type": "number"
+        },
+        "imagePath": {
+          "type": "string",
+          "minLength": 1
+        },
+        "prompt": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "targetLayerCount": {
+          "type": "integer",
+          "minimum": 2,
+          "maximum": 8
+        }
+      },
       "additionalProperties": false
     },
     "EmptyParams": {
@@ -532,6 +605,10 @@
             "minLength": 1
           },
           "maxItems": 14
+        },
+        "sourceVideoUrl": {
+          "type": "string",
+          "minLength": 1
         }
       },
       "required": [
@@ -762,6 +839,23 @@
             },
             "params": {
               "$ref": "#/definitions/CreateLayers"
+            }
+          },
+          "required": [
+            "process",
+            "params"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "process": {
+              "type": "string",
+              "const": "decompose_layers"
+            },
+            "params": {
+              "$ref": "#/definitions/DecomposeLayers"
             }
           },
           "required": [

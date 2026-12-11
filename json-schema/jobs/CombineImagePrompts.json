@@ -140,6 +140,10 @@
             "minLength": 1
           },
           "maxItems": 14
+        },
+        "sourceVideoUrl": {
+          "type": "string",
+          "minLength": 1
         }
       },
       "required": [

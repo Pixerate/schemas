@@ -18,6 +18,7 @@ const ImageJobStyleFields = {
   fonts: z.array(ImageFontDirectiveSchema).optional(),
   brandKit: ImageBrandKitDirectiveSchema.optional(),
   brandKitAssetUrls: ImageReferenceUrlsSchema.optional(),
+  sourceVideoUrl: z.string().min(1).optional(),
 };
 
 export const CombineImagePromptsSchema = z.object({
@@ -94,6 +95,19 @@ export const CreateLayersSchema = z.object({
 });
 export type CreateLayersParams = z.infer<typeof CreateLayersSchema>;
 
+export const DecomposeLayersSchema = z
+  .object({
+    generationId: z.number().optional(),
+    imagePath: z.string().min(1).optional(),
+    prompt: z.string().max(500).optional(),
+    targetLayerCount: z.number().int().min(2).max(8).optional(),
+  })
+  // A job with neither has no image to split.
+  .refine((params) => params.generationId !== undefined || params.imagePath !== undefined, {
+    message: 'decompose_layers needs a generationId or an imagePath',
+  });
+export type DecomposeLayersParams = z.infer<typeof DecomposeLayersSchema>;
+
 export const ImageToGenerationSchema = z.object({
   imageId: z.number(),
 });
@@ -107,11 +121,12 @@ export type VideoToGenerationParams = z.infer<typeof VideoToGenerationSchema>;
 export const CreateIdeasSchema = z.object({
   text: z.string().optional(),
   imageUrl: z.string().optional(),
+  videoUrl: z.string().min(1).optional(),
   maxIdeas: z.number().optional(),
   sourcenodeId: z.string().or(z.number()).optional(),
   fidelity: z.string().optional(),
   method: z.string().optional(),
-  aspectRatio: AspectRatioSchema.optional(),
+  ...ImageJobStyleFields,
 });
 export type CreateIdeasParams = z.infer<typeof CreateIdeasSchema>;
 
@@ -140,6 +155,7 @@ export const JobSchemaMap = {
   basic_iteration: BasicIterationSchema,
   create_properties: CreatePropertiesSchema,
   create_layers: CreateLayersSchema,
+  decompose_layers: DecomposeLayersSchema,
   image_to_generation: ImageToGenerationSchema,
   video_to_generation: VideoToGenerationSchema,
   create_ideas: CreateIdeasSchema,
@@ -161,6 +177,7 @@ export const QueueJobSchema = z.discriminatedUnion('process', [
   z.object({ process: z.literal('basic_iteration'), params: BasicIterationSchema }),
   z.object({ process: z.literal('create_properties'), params: CreatePropertiesSchema }),
   z.object({ process: z.literal('create_layers'), params: CreateLayersSchema }),
+  z.object({ process: z.literal('decompose_layers'), params: DecomposeLayersSchema }),
   z.object({ process: z.literal('image_to_generation'), params: ImageToGenerationSchema }),
   z.object({ process: z.literal('video_to_generation'), params: VideoToGenerationSchema }),
   z.object({ process: z.literal('create_ideas'), params: CreateIdeasSchema }),

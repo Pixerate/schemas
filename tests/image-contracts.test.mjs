@@ -12,8 +12,11 @@ import {
 } from '../dist/common.js';
 import * as root from '../dist/index.js';
 import {
-  PromptToImageSchema,
+  BasicImageSchema,
   CombineImagePromptsSchema,
+  CreateIdeasSchema,
+  DecomposeLayersSchema,
+  PromptToImageSchema,
   QueueJobSchema
 } from '../dist/jobs.js';
 
@@ -91,4 +94,40 @@ test('Job schemas accept NB3 aspect ratios, style directives, and fusion sourceI
   const tooMany = Array.from({ length: 15 }, (_, i) => `https://example.com/${i}.png`);
   assert.equal(CombineImagePromptsSchema.safeParse({ fusionId: 1, sourceImageUrls: tooMany }).success, false);
   assert.equal(PromptToImageSchema.safeParse({ prompt: 't', brandKitAssetUrls: tooMany }).success, false);
+
+  const videoPrompt = PromptToImageSchema.parse({
+    prompt: 'Cinematic movie poster for this trailer',
+    sourceVideoUrl: 'https://www.youtube.com/watch?v=aqz-KE-bpKQ',
+    aspectRatio: '3:4',
+  });
+  assert.equal(videoPrompt.sourceVideoUrl, 'https://www.youtube.com/watch?v=aqz-KE-bpKQ');
+
+  const videoBasic = BasicImageSchema.parse({
+    title: 'Trailer Keyframe',
+    sourceVideoUrl: 'gs://pixerate-videos/clip.mp4',
+  });
+  assert.equal(videoBasic.sourceVideoUrl, 'gs://pixerate-videos/clip.mp4');
+
+  const videoIdeas = CreateIdeasSchema.parse({
+    videoUrl: 'https://storage.googleapis.com/bucket/teaser.mp4',
+    sourceVideoUrl: 'https://storage.googleapis.com/bucket/teaser.mp4',
+    brandKit: { name: 'Studio' },
+    maxIdeas: 4,
+  });
+  assert.equal(videoIdeas.videoUrl, 'https://storage.googleapis.com/bucket/teaser.mp4');
+  assert.equal(videoIdeas.brandKit?.name, 'Studio');
+
+  const decompose = QueueJobSchema.parse({
+    process: 'decompose_layers',
+    params: {
+      generationId: 42,
+      prompt: 'split foreground and clean plate',
+      targetLayerCount: 4,
+    },
+  });
+  assert.equal(decompose.params.generationId, 42);
+  assert.equal(DecomposeLayersSchema.safeParse({ targetLayerCount: 1 }).success, false);
+  assert.equal(DecomposeLayersSchema.safeParse({ targetLayerCount: 9 }).success, false);
+  assert.equal(DecomposeLayersSchema.safeParse({}).success, false);
+  assert.equal(DecomposeLayersSchema.safeParse({ imagePath: 'edits/a.png' }).success, true);
 });
