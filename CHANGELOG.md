@@ -1,5 +1,11 @@
 # @pixerate/schemas
 
+## 2.19.0
+
+### Minor Changes
+
+- 80d379a: Add `sourceVideoUrl` / `videoUrl` to image and ideation job schemas for Nano Banana 3 video-to-image generation, and add `DecomposeLayersSchema` (`decompose_layers`) for on-demand multi-layer scene decomposition.
+
 ## 2.18.0
 
 ### Minor Changes
