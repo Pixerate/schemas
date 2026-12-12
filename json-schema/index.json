@@ -1861,6 +1861,11 @@
   },
   {
     "module": "jazz",
+    "name": "JazzTextEngagementMode",
+    "file": "jazz/JazzTextEngagementMode.json"
+  },
+  {
+    "module": "jazz",
     "name": "JazzTextFeedbackItem",
     "file": "jazz/JazzTextFeedbackItem.json"
   },
@@ -1898,6 +1903,11 @@
     "module": "jazz",
     "name": "JazzTextLeadResponse",
     "file": "jazz/JazzTextLeadResponse.json"
+  },
+  {
+    "module": "jazz",
+    "name": "JazzTextLeadSuggestionKind",
+    "file": "jazz/JazzTextLeadSuggestionKind.json"
   },
   {
     "module": "jazz",

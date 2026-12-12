@@ -1,0 +1,13 @@
+{
+  "$ref": "#/definitions/JazzTextEngagementMode",
+  "definitions": {
+    "JazzTextEngagementMode": {
+      "type": "string",
+      "enum": [
+        "copyedit",
+        "ghostwrite"
+      ]
+    }
+  },
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}

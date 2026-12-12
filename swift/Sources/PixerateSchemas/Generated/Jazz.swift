@@ -89,6 +89,11 @@ public enum JazzTextEditKind: String, Codable, Sendable, CaseIterable {
     case structure = "structure"
 }
 
+public enum JazzTextEngagementMode: String, Codable, Sendable, CaseIterable {
+    case copyedit = "copyedit"
+    case ghostwrite = "ghostwrite"
+}
+
 public enum JazzTextFeedbackVerdict: String, Codable, Sendable, CaseIterable {
     case accepted = "accepted"
     case edited = "edited"
@@ -111,6 +116,16 @@ public enum JazzTextGenre: String, Codable, Sendable, CaseIterable {
     case list = "list"
     case technical = "technical"
     case heading = "heading"
+}
+
+public enum JazzTextLeadSuggestionKind: String, Codable, Sendable, CaseIterable {
+    case list = "list"
+    case heading = "heading"
+    case math = "math"
+    case title = "title"
+    case alert = "alert"
+    case quote = "quote"
+    case tone = "tone"
 }
 
 public enum JazzTextObservationKind: String, Codable, Sendable, CaseIterable {
@@ -1638,6 +1653,7 @@ public struct JazzTextLeadV2Request: Codable, Sendable, Equatable {
     public var tier: JazzTextTier
     public var dream: JazzTextDream?
     public var teamId: String?
+    public var engagementMode: JazzTextEngagementMode?
 
     enum CodingKeys: String, CodingKey {
         case paragraph = "paragraph"
@@ -1650,6 +1666,7 @@ public struct JazzTextLeadV2Request: Codable, Sendable, Equatable {
         case tier = "tier"
         case dream = "dream"
         case teamId = "teamId"
+        case engagementMode = "engagementMode"
     }
 
     public init(
@@ -1662,7 +1679,8 @@ public struct JazzTextLeadV2Request: Codable, Sendable, Equatable {
         feedback: [JazzTextFeedbackItem] = [],
         tier: JazzTextTier = .server,
         dream: JazzTextDream? = nil,
-        teamId: String? = nil
+        teamId: String? = nil,
+        engagementMode: JazzTextEngagementMode? = nil
     ) {
         self.paragraph = paragraph
         self.before = before
@@ -1674,6 +1692,7 @@ public struct JazzTextLeadV2Request: Codable, Sendable, Equatable {
         self.tier = tier
         self.dream = dream
         self.teamId = teamId
+        self.engagementMode = engagementMode
     }
 
     public init(from decoder: Decoder) throws {
@@ -1688,6 +1707,7 @@ public struct JazzTextLeadV2Request: Codable, Sendable, Equatable {
         self.tier = try container.decodeIfPresent(JazzTextTier.self, forKey: .tier) ?? .server
         self.dream = try container.decodeIfPresent(JazzTextDream.self, forKey: .dream)
         self.teamId = try container.decodeIfPresent(String.self, forKey: .teamId)
+        self.engagementMode = try container.decodeIfPresent(JazzTextEngagementMode.self, forKey: .engagementMode)
     }
 
     public func encode(to encoder: Encoder) throws {
@@ -1702,6 +1722,7 @@ public struct JazzTextLeadV2Request: Codable, Sendable, Equatable {
         try container.encode(tier, forKey: .tier)
         try container.encodeIfPresent(dream, forKey: .dream)
         try container.encodeIfPresent(teamId, forKey: .teamId)
+        try container.encodeIfPresent(engagementMode, forKey: .engagementMode)
     }
 }
 
@@ -1883,7 +1904,7 @@ public struct JazzTextRuleStats: Codable, Sendable, Equatable {
 }
 
 public struct JazzTextSuggestion: Codable, Sendable, Equatable {
-    public var kind: JazzTextSuggestionKind
+    public var kind: JazzTextLeadSuggestionKind
     public var range: JazzTextRange
     public var replacement: String
     public var why: String
@@ -1896,7 +1917,7 @@ public struct JazzTextSuggestion: Codable, Sendable, Equatable {
     }
 
     public init(
-        kind: JazzTextSuggestionKind,
+        kind: JazzTextLeadSuggestionKind,
         range: JazzTextRange,
         replacement: String,
         why: String
@@ -1909,7 +1930,7 @@ public struct JazzTextSuggestion: Codable, Sendable, Equatable {
 
     public init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
-        self.kind = try container.decode(JazzTextSuggestionKind.self, forKey: .kind)
+        self.kind = try container.decode(JazzTextLeadSuggestionKind.self, forKey: .kind)
         self.range = try container.decode(JazzTextRange.self, forKey: .range)
         self.replacement = try container.decode(String.self, forKey: .replacement)
         self.why = try container.decode(String.self, forKey: .why)
@@ -2292,6 +2313,7 @@ public struct TextLeadRequest: Codable, Sendable, Equatable {
     public var voices: [JazzTextVoiceState]
     public var teamId: String?
     public var acceptsUnchanged: Bool?
+    public var engagementMode: JazzTextEngagementMode?
 
     enum CodingKeys: String, CodingKey {
         case paragraph = "paragraph"
@@ -2301,6 +2323,7 @@ public struct TextLeadRequest: Codable, Sendable, Equatable {
         case voices = "voices"
         case teamId = "teamId"
         case acceptsUnchanged = "acceptsUnchanged"
+        case engagementMode = "engagementMode"
     }
 
     public init(
@@ -2310,7 +2333,8 @@ public struct TextLeadRequest: Codable, Sendable, Equatable {
         flavor: JazzTextFlavor = .gfm,
         voices: [JazzTextVoiceState] = [],
         teamId: String? = nil,
-        acceptsUnchanged: Bool? = nil
+        acceptsUnchanged: Bool? = nil,
+        engagementMode: JazzTextEngagementMode? = nil
     ) {
         self.paragraph = paragraph
         self.before = before
@@ -2319,6 +2343,7 @@ public struct TextLeadRequest: Codable, Sendable, Equatable {
         self.voices = voices
         self.teamId = teamId
         self.acceptsUnchanged = acceptsUnchanged
+        self.engagementMode = engagementMode
     }
 
     public init(from decoder: Decoder) throws {
@@ -2330,6 +2355,7 @@ public struct TextLeadRequest: Codable, Sendable, Equatable {
         self.voices = try container.decodeIfPresent([JazzTextVoiceState].self, forKey: .voices) ?? []
         self.teamId = try container.decodeIfPresent(String.self, forKey: .teamId)
         self.acceptsUnchanged = try container.decodeIfPresent(Bool.self, forKey: .acceptsUnchanged)
+        self.engagementMode = try container.decodeIfPresent(JazzTextEngagementMode.self, forKey: .engagementMode)
     }
 
     public func encode(to encoder: Encoder) throws {
@@ -2341,6 +2367,7 @@ public struct TextLeadRequest: Codable, Sendable, Equatable {
         try container.encode(voices, forKey: .voices)
         try container.encodeIfPresent(teamId, forKey: .teamId)
         try container.encodeIfPresent(acceptsUnchanged, forKey: .acceptsUnchanged)
+        try container.encodeIfPresent(engagementMode, forKey: .engagementMode)
     }
 }
 

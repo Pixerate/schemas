@@ -13,6 +13,18 @@
         "heading"
       ]
     },
+    "JazzTextLeadSuggestionKind": {
+      "type": "string",
+      "enum": [
+        "list",
+        "heading",
+        "math",
+        "title",
+        "alert",
+        "quote",
+        "tone"
+      ]
+    },
     "JazzTextRange": {
       "type": "object",
       "properties": {
@@ -35,7 +47,7 @@
       "type": "object",
       "properties": {
         "kind": {
-          "$ref": "#/definitions/JazzTextSuggestionKind"
+          "$ref": "#/definitions/JazzTextLeadSuggestionKind"
         },
         "range": {
           "$ref": "#/definitions/JazzTextRange"
@@ -58,17 +70,6 @@
         "why"
       ],
       "additionalProperties": false
-    },
-    "JazzTextSuggestionKind": {
-      "type": "string",
-      "enum": [
-        "list",
-        "heading",
-        "math",
-        "title",
-        "alert",
-        "quote"
-      ]
     },
     "JazzTextVoice": {
       "type": "object",

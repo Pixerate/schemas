@@ -1,6 +1,13 @@
 {
   "$ref": "#/definitions/TextLeadRequest",
   "definitions": {
+    "JazzTextEngagementMode": {
+      "type": "string",
+      "enum": [
+        "copyedit",
+        "ghostwrite"
+      ]
+    },
     "JazzTextFlavor": {
       "type": "string",
       "enum": [
@@ -103,6 +110,9 @@
         },
         "acceptsUnchanged": {
           "type": "boolean"
+        },
+        "engagementMode": {
+          "$ref": "#/definitions/JazzTextEngagementMode"
         }
       },
       "required": [

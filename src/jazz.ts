@@ -421,6 +421,15 @@ export type JazzTextVoiceState = z.infer<typeof JazzTextVoiceStateSchema>;
 export type JazzTextVoiceStateInput = z.input<typeof JazzTextVoiceStateSchema>;
 
 /**
+ * How far the writing partner may go on a pause. `copyedit` keeps to corrections and structural
+ * suggestions, and never rewrites the writer's prose. `ghostwrite` also rewrites the paragraph:
+ * rough notes become finished prose, sent back as one `tone` suggestion over the paragraph, which
+ * the client applies in place as its own undo step.
+ */
+export const JazzTextEngagementModeSchema = z.enum(["copyedit", "ghostwrite"]);
+export type JazzTextEngagementMode = z.infer<typeof JazzTextEngagementModeSchema>;
+
+/**
  * Request body for `POST /api/agent/text-lead` (v1).
  *
  * @deprecated Use `JazzTextLeadV2RequestSchema`.
@@ -447,7 +456,9 @@ export const JazzTextLeadRequestSchema = z.object({
    * suggestions). When absent or `false`, the server must answer with a full genre and palette,
    * because older clients rebuild their settings from every response.
    */
-  acceptsUnchanged: z.boolean().optional()
+  acceptsUnchanged: z.boolean().optional(),
+  /** How far the partner may go on this pause (see `JazzTextEngagementModeSchema`). Absent means `copyedit`. */
+  engagementMode: JazzTextEngagementModeSchema.optional()
 });
 export type JazzTextLeadRequest = z.infer<typeof JazzTextLeadRequestSchema>;
 export type JazzTextLeadRequestInput = z.input<typeof JazzTextLeadRequestSchema>;
@@ -483,12 +494,20 @@ export const JazzTextSuggestionKindSchema = z.enum(["list", "heading", "math", "
 export type JazzTextSuggestionKind = z.infer<typeof JazzTextSuggestionKindSchema>;
 
 /**
+ * Kind of a pause suggestion (`JazzTextSuggestion.kind`): a structural kind, or `tone`, a rewrite
+ * of the paragraph's prose that only a `ghostwrite` request gets.
+ */
+export const JazzTextLeadSuggestionKindSchema = z.enum([...JazzTextSuggestionKindSchema.options, "tone"]);
+export type JazzTextLeadSuggestionKind = z.infer<typeof JazzTextLeadSuggestionKindSchema>;
+
+/**
  * A structural Markdown suggestion anchored to a UTF-16 range in the request's `paragraph`
- * (turn lines into a list, make a line a heading, wrap an expression in `$…$`, add a title, etc.).
- * Shown as an inline prompt to accept or dismiss, never applied silently.
+ * (turn lines into a list, make a line a heading, wrap an expression in `$…$`, add a title, etc.),
+ * or a `tone` rewrite. Shown as an inline prompt to accept or dismiss, except in `ghostwrite`, where
+ * the client applies it in place as its own undo step.
  */
 export const JazzTextSuggestionSchema = z.object({
-  kind: JazzTextSuggestionKindSchema,
+  kind: JazzTextLeadSuggestionKindSchema,
   /** Range in UTF-16 code-unit offsets into `paragraph` that `replacement` replaces (`0..0` to insert a title at the start). */
   range: JazzTextRangeSchema,
   /** Replacement Markdown for `paragraph.slice(range.start, range.end)`. */
@@ -740,7 +759,9 @@ export const JazzTextLeadV2RequestSchema = z.object({
   /** Optional active text dream held ephemerally on the client for this turn; never persisted in server state. */
   dream: JazzTextDreamSchema.optional(),
   /** Optional team id to bill fuel against when the caller belongs to the team. */
-  teamId: z.string().min(1).max(128).optional()
+  teamId: z.string().min(1).max(128).optional(),
+  /** How far the partner may go on this pause. Absent means `copyedit`; `ghostwrite` may answer with `tone` edits. */
+  engagementMode: JazzTextEngagementModeSchema.optional()
 });
 export type JazzTextLeadV2Request = z.infer<typeof JazzTextLeadV2RequestSchema>;
 export type JazzTextLeadV2RequestInput = z.input<typeof JazzTextLeadV2RequestSchema>;
