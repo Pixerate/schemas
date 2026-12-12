@@ -299,6 +299,22 @@ describe("jazz text-lead contracts (Swash writing partner)", () => {
     assert.equal(JazzTextVoiceStatsSchema.safeParse({ kept: -1, undone: 0 }).success, false);
   });
 
+  it("carries the engagement mode, and lets a ghostwrite answer rewrite with a tone suggestion", () => {
+    assert.equal(JazzTextLeadRequestSchema.parse({ paragraph: "notes" }).engagementMode, undefined);
+    assert.equal(JazzTextLeadRequestSchema.parse({ paragraph: "notes", engagementMode: "ghostwrite" }).engagementMode, "ghostwrite");
+    assert.equal(JazzTextLeadV2RequestSchema.parse({ paragraph: "notes", engagementMode: "copyedit" }).engagementMode, "copyedit");
+    assert.equal(JazzTextLeadRequestSchema.safeParse({ paragraph: "notes", engagementMode: "autopilot" }).success, false);
+
+    const tone = JazzTextSuggestionSchema.parse({
+      kind: "tone",
+      range: { start: 0, end: 5 },
+      replacement: "Notes, written up.",
+      why: "Rough notes as prose."
+    });
+    assert.equal(tone.kind, "tone");
+    assert.equal(JazzTextSuggestionSchema.safeParse({ ...tone, kind: "rewrite" }).success, false);
+  });
+
   it("parses a text-lead response with UTF-16 ranges, palette and suggestions", () => {
     const paragraph = "Note: emojis like 🎨 take 2 UTF-16 units before x^2 + y^2.";
     const mathExpr = "x^2 + y^2";

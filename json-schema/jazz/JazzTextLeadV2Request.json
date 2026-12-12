@@ -96,6 +96,13 @@
         "continuation"
       ]
     },
+    "JazzTextEngagementMode": {
+      "type": "string",
+      "enum": [
+        "copyedit",
+        "ghostwrite"
+      ]
+    },
     "JazzTextFeedbackItem": {
       "type": "object",
       "properties": {
@@ -216,6 +223,9 @@
           "type": "string",
           "minLength": 1,
           "maxLength": 128
+        },
+        "engagementMode": {
+          "$ref": "#/definitions/JazzTextEngagementMode"
         }
       },
       "required": [
