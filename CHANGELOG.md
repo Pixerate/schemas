@@ -1,5 +1,11 @@
 # @pixerate/schemas
 
+## 2.21.0
+
+### Minor Changes
+
+- 3a57d73: Text lead: requests carry `engagementMode` (`copyedit` or `ghostwrite`, absent means `copyedit`), and a pause suggestion may be a `tone` rewrite of the paragraph, which only a `ghostwrite` request gets (`JazzTextLeadSuggestionKindSchema`).
+
 ## 2.20.0
 
 ### Minor Changes
