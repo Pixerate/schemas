@@ -295,6 +295,17 @@ describe("jazz text-lead contracts (Swash writing partner)", () => {
     assert.equal(JazzTextLeadRequestSchema.safeParse({ paragraph: "ok", before: "x".repeat(JAZZ_TEXT_LEAD_MAX_CONTEXT_CHARS + 1) }).success, false);
     assert.equal(JazzTextLeadRequestSchema.safeParse({ paragraph: "ok", after: "x".repeat(JAZZ_TEXT_LEAD_MAX_CONTEXT_CHARS + 1) }).success, false);
     assert.equal(JazzTextLeadRequestSchema.safeParse({ paragraph: "ok", flavor: "asciidoc" }).success, false);
+    const focused = JazzTextLeadRequestSchema.parse({
+      paragraph: "I fixed it. How its found is a mystery.",
+      focus: { start: 12, end: 39 }
+    });
+    assert.deepEqual(focused.focus, { start: 12, end: 39 });
+    assert.equal(JazzTextLeadRequestSchema.safeParse({ paragraph: "ok", focus: { start: -1, end: 2 } }).success, false);
+    assert.equal(JazzTextLeadRequestSchema.safeParse({ paragraph: "ok", focus: { start: 0.5, end: 2 } }).success, false);
+    assert.equal(
+      JazzTextLeadV2RequestSchema.parse({ paragraph: "I fixed it. How its found.", focus: { start: 12, end: 26 } }).focus.end,
+      26
+    );
     assert.equal(JazzTextVoiceStateSchema.safeParse({ voice: "punctuate", strength: 1.5 }).success, false);
     assert.equal(JazzTextVoiceStatsSchema.safeParse({ kept: -1, undone: 0 }).success, false);
   });

@@ -226,6 +226,9 @@
         },
         "engagementMode": {
           "$ref": "#/definitions/JazzTextEngagementMode"
+        },
+        "focus": {
+          "$ref": "#/definitions/JazzTextRange"
         }
       },
       "required": [
