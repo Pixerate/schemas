@@ -430,6 +430,18 @@ export const JazzTextEngagementModeSchema = z.enum(["copyedit", "ghostwrite"]);
 export type JazzTextEngagementMode = z.infer<typeof JazzTextEngagementModeSchema>;
 
 /**
+ * A half-open range `[start, end)` in UTF-16 code-unit offsets into `paragraph`,
+ * the unit `NSString`, AppKit and JavaScript strings use.
+ */
+export const JazzTextRangeSchema = z.object({
+  /** Start offset in UTF-16 code units from the beginning of `paragraph` (0-based, inclusive). */
+  start: z.number().int().min(0),
+  /** End offset in UTF-16 code units from the beginning of `paragraph` (`end >= start`, exclusive). */
+  end: z.number().int().min(0)
+});
+export type JazzTextRange = z.infer<typeof JazzTextRangeSchema>;
+
+/**
  * Request body for `POST /api/agent/text-lead` (v1).
  *
  * @deprecated Use `JazzTextLeadV2RequestSchema`.
@@ -458,7 +470,14 @@ export const JazzTextLeadRequestSchema = z.object({
    */
   acceptsUnchanged: z.boolean().optional(),
   /** How far the partner may go on this pause (see `JazzTextEngagementModeSchema`). Absent means `copyedit`. */
-  engagementMode: JazzTextEngagementModeSchema.optional()
+  engagementMode: JazzTextEngagementModeSchema.optional(),
+  /**
+   * The sentence the writer just edited in the middle of `paragraph` (UTF-16 offsets), to read
+   * with the most care: the client's as-you-type checks only look behind each word as it is typed,
+   * so a sentence changed in the middle may still hold slips after the edit. Optional; ignore it
+   * when it is empty or falls outside `paragraph`.
+   */
+  focus: JazzTextRangeSchema.optional()
 });
 export type JazzTextLeadRequest = z.infer<typeof JazzTextLeadRequestSchema>;
 export type JazzTextLeadRequestInput = z.input<typeof JazzTextLeadRequestSchema>;
@@ -476,18 +495,6 @@ export const JazzTextVoiceSchema = z.object({
   disabledRules: z.array(z.string().min(1).max(64)).max(20).optional()
 });
 export type JazzTextVoice = z.infer<typeof JazzTextVoiceSchema>;
-
-/**
- * A half-open range `[start, end)` in UTF-16 code-unit offsets into `paragraph`,
- * the unit `NSString`, AppKit and JavaScript strings use.
- */
-export const JazzTextRangeSchema = z.object({
-  /** Start offset in UTF-16 code units from the beginning of `paragraph` (0-based, inclusive). */
-  start: z.number().int().min(0),
-  /** End offset in UTF-16 code units from the beginning of `paragraph` (`end >= start`, exclusive). */
-  end: z.number().int().min(0)
-});
-export type JazzTextRange = z.infer<typeof JazzTextRangeSchema>;
 
 /** Kind of structural Markdown suggestion offered on pause. */
 export const JazzTextSuggestionKindSchema = z.enum(["list", "heading", "math", "title", "alert", "quote"]);
@@ -761,7 +768,14 @@ export const JazzTextLeadV2RequestSchema = z.object({
   /** Optional team id to bill fuel against when the caller belongs to the team. */
   teamId: z.string().min(1).max(128).optional(),
   /** How far the partner may go on this pause. Absent means `copyedit`; `ghostwrite` may answer with `tone` edits. */
-  engagementMode: JazzTextEngagementModeSchema.optional()
+  engagementMode: JazzTextEngagementModeSchema.optional(),
+  /**
+   * The sentence the writer just edited in the middle of `paragraph` (UTF-16 offsets), to read
+   * with the most care: the client's as-you-type checks only look behind each word as it is typed,
+   * so a sentence changed in the middle may still hold slips after the edit. Optional; ignore it
+   * when it is empty or falls outside `paragraph`.
+   */
+  focus: JazzTextRangeSchema.optional()
 });
 export type JazzTextLeadV2Request = z.infer<typeof JazzTextLeadV2RequestSchema>;
 export type JazzTextLeadV2RequestInput = z.input<typeof JazzTextLeadV2RequestSchema>;

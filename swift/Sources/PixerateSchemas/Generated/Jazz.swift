@@ -1654,6 +1654,7 @@ public struct JazzTextLeadV2Request: Codable, Sendable, Equatable {
     public var dream: JazzTextDream?
     public var teamId: String?
     public var engagementMode: JazzTextEngagementMode?
+    public var focus: JazzTextRange?
 
     enum CodingKeys: String, CodingKey {
         case paragraph = "paragraph"
@@ -1667,6 +1668,7 @@ public struct JazzTextLeadV2Request: Codable, Sendable, Equatable {
         case dream = "dream"
         case teamId = "teamId"
         case engagementMode = "engagementMode"
+        case focus = "focus"
     }
 
     public init(
@@ -1680,7 +1682,8 @@ public struct JazzTextLeadV2Request: Codable, Sendable, Equatable {
         tier: JazzTextTier = .server,
         dream: JazzTextDream? = nil,
         teamId: String? = nil,
-        engagementMode: JazzTextEngagementMode? = nil
+        engagementMode: JazzTextEngagementMode? = nil,
+        focus: JazzTextRange? = nil
     ) {
         self.paragraph = paragraph
         self.before = before
@@ -1693,6 +1696,7 @@ public struct JazzTextLeadV2Request: Codable, Sendable, Equatable {
         self.dream = dream
         self.teamId = teamId
         self.engagementMode = engagementMode
+        self.focus = focus
     }
 
     public init(from decoder: Decoder) throws {
@@ -1708,6 +1712,7 @@ public struct JazzTextLeadV2Request: Codable, Sendable, Equatable {
         self.dream = try container.decodeIfPresent(JazzTextDream.self, forKey: .dream)
         self.teamId = try container.decodeIfPresent(String.self, forKey: .teamId)
         self.engagementMode = try container.decodeIfPresent(JazzTextEngagementMode.self, forKey: .engagementMode)
+        self.focus = try container.decodeIfPresent(JazzTextRange.self, forKey: .focus)
     }
 
     public func encode(to encoder: Encoder) throws {
@@ -1723,6 +1728,7 @@ public struct JazzTextLeadV2Request: Codable, Sendable, Equatable {
         try container.encodeIfPresent(dream, forKey: .dream)
         try container.encodeIfPresent(teamId, forKey: .teamId)
         try container.encodeIfPresent(engagementMode, forKey: .engagementMode)
+        try container.encodeIfPresent(focus, forKey: .focus)
     }
 }
 
@@ -2314,6 +2320,7 @@ public struct TextLeadRequest: Codable, Sendable, Equatable {
     public var teamId: String?
     public var acceptsUnchanged: Bool?
     public var engagementMode: JazzTextEngagementMode?
+    public var focus: JazzTextRange?
 
     enum CodingKeys: String, CodingKey {
         case paragraph = "paragraph"
@@ -2324,6 +2331,7 @@ public struct TextLeadRequest: Codable, Sendable, Equatable {
         case teamId = "teamId"
         case acceptsUnchanged = "acceptsUnchanged"
         case engagementMode = "engagementMode"
+        case focus = "focus"
     }
 
     public init(
@@ -2334,7 +2342,8 @@ public struct TextLeadRequest: Codable, Sendable, Equatable {
         voices: [JazzTextVoiceState] = [],
         teamId: String? = nil,
         acceptsUnchanged: Bool? = nil,
-        engagementMode: JazzTextEngagementMode? = nil
+        engagementMode: JazzTextEngagementMode? = nil,
+        focus: JazzTextRange? = nil
     ) {
         self.paragraph = paragraph
         self.before = before
@@ -2344,6 +2353,7 @@ public struct TextLeadRequest: Codable, Sendable, Equatable {
         self.teamId = teamId
         self.acceptsUnchanged = acceptsUnchanged
         self.engagementMode = engagementMode
+        self.focus = focus
     }
 
     public init(from decoder: Decoder) throws {
@@ -2356,6 +2366,7 @@ public struct TextLeadRequest: Codable, Sendable, Equatable {
         self.teamId = try container.decodeIfPresent(String.self, forKey: .teamId)
         self.acceptsUnchanged = try container.decodeIfPresent(Bool.self, forKey: .acceptsUnchanged)
         self.engagementMode = try container.decodeIfPresent(JazzTextEngagementMode.self, forKey: .engagementMode)
+        self.focus = try container.decodeIfPresent(JazzTextRange.self, forKey: .focus)
     }
 
     public func encode(to encoder: Encoder) throws {
@@ -2368,6 +2379,7 @@ public struct TextLeadRequest: Codable, Sendable, Equatable {
         try container.encodeIfPresent(teamId, forKey: .teamId)
         try container.encodeIfPresent(acceptsUnchanged, forKey: .acceptsUnchanged)
         try container.encodeIfPresent(engagementMode, forKey: .engagementMode)
+        try container.encodeIfPresent(focus, forKey: .focus)
     }
 }
 
