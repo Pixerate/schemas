@@ -56,6 +56,8 @@ public enum ServiceClient: String, Codable, Sendable, CaseIterable {
     case flair = "flair"
     case operative = "operative"
     case uchiage = "uchiage"
+    case jazzpaint = "jazzpaint"
+    case swash = "swash"
     case unknown = "unknown"
 }
 
