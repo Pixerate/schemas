@@ -1,5 +1,11 @@
 # @pixerate/schemas
 
+## 2.23.0
+
+### Minor Changes
+
+- 0c584c0: `ServiceClientSchema` (and the Swift `ServiceClient` enum) gain `jazzpaint` and `swash`, so model calls and analytics can say which native app made them.
+
 ## 2.22.0
 
 ### Minor Changes
