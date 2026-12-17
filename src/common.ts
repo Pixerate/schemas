@@ -72,6 +72,8 @@ export const ServiceClientSchema = z.enum([
   "flair",
   "operative",
   "uchiage",
+  "jazzpaint",
+  "swash",
   "unknown"
 ]);
 export type ServiceClient = z.infer<typeof ServiceClientSchema>;
